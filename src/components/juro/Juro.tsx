@@ -105,6 +105,8 @@ const MIN_STANDING_W = 80;
 const FALLBACK_HEADER_PX = 110;
 /** Room a side bubble needs to his left (its widest message plus a margin). */
 const BUBBLE_ROOM_PX = 150;
+/** The same for FLAG_INVITE, which is longer. */
+const FLAG_INVITE_ROOM_PX = 250;
 
 /*
  * Opening shot: at the top of the page a big Juro peeks up from the bottom centre of the
@@ -609,7 +611,8 @@ function JuroOnPage() {
 
     // Speech bubble on the side the spot asks for, if there's room for it there on screen.
     const wantsLeft = atTop || current.spot.dataset.juroBubble === "left";
-    const side = wantsLeft && shown.x + shown.w * 0.24 > BUBBLE_ROOM_PX ? "left" : "top";
+    const room = atTop && b.greeting === FLAG_INVITE ? FLAG_INVITE_ROOM_PX : BUBBLE_ROOM_PX;
+    const side = wantsLeft && shown.x + shown.w * 0.24 > room ? "left" : "top";
     if (side !== r.bubbleSide) {
       r.bubbleSide = side;
       setBubbleSide(side);
