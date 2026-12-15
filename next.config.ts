@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
   devIndicators: { position: "bottom-right" },
   async rewrites() {
     return [
+      // The Victory Day game, a static page in public/ (see lib/know-your-flag.ts).
+      { source: "/know-your-flag", destination: "/know-your-flag/index.html" },
       { source: "/ingest/static/:path*", destination: `https://${posthogRegion}-assets.i.posthog.com/static/:path*` },
       { source: "/ingest/:path*", destination: `https://${posthogRegion}.i.posthog.com/:path*` },
     ];

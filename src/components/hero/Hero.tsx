@@ -5,7 +5,9 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 import { peekDistance } from "@/components/juro/peek";
+import { useFlagEvent } from "@/components/providers/FlagEvent";
 import { PillButton } from "@/components/ui/PillButton";
+import { FLAG_GAME_PATH } from "@/lib/know-your-flag";
 import { site } from "@/lib/site";
 import { HeroBackdrop } from "./HeroBackdrop";
 
@@ -27,6 +29,8 @@ function TitleLine({ children, delay, className }: { children: React.ReactNode; 
   );
 }
 
+const BUTTON_SIZE = "px-[0.95em] py-[0.42em] text-[clamp(0.95rem,1.3cqw,1.5rem)]";
+
 /**
  * Homepage hero from the design: title, tagline and CONTACT US above the eclipse.
  * Sizes are measured from the 1863px-wide design and scale with the hero's width
@@ -37,6 +41,7 @@ export function Hero() {
   const spacer = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
+  const flagEvent = useFlagEvent();
 
   useGSAP(
     () => {
@@ -110,9 +115,16 @@ export function Hero() {
           </p>
 
           <div className="mt-[clamp(1.25rem,2.1cqw,2.5rem)] flex animate-[hero-fade-up_0.9s_var(--ease-reveal)_0.7s_both] motion-reduce:animate-none">
-            <PillButton href="/contact" className="px-[0.95em] py-[0.42em] text-[clamp(0.95rem,1.3cqw,1.5rem)]">
-              Contact us
-            </PillButton>
+            {flagEvent ? (
+              // Takes the button's place during the Victory Day event. A plain link: the game is a static page.
+              <a href={FLAG_GAME_PATH} className={`btn-pill btn-primary ${BUTTON_SIZE}`}>
+                Know your flag
+              </a>
+            ) : (
+              <PillButton href="/contact" className={BUTTON_SIZE}>
+                Contact us
+              </PillButton>
+            )}
           </div>
         </div>
       </section>

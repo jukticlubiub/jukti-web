@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { FLAG_GAME_PATH, flagEventTimeLeft } from "@/lib/know-your-flag";
 import { supabaseEnv } from "@/lib/supabase/config";
 
 /**
@@ -8,6 +9,14 @@ import { supabaseEnv } from "@/lib/supabase/config";
  * the response (for the browser). Runs only on routes that read the session.
  */
 export async function proxy(request: NextRequest) {
+  // The Victory Day game: once the event is over, everything under it leads home. Its players
+  // have no site session, so there's nothing to refresh here.
+  const { pathname } = request.nextUrl;
+  if (pathname === FLAG_GAME_PATH || pathname.startsWith(`${FLAG_GAME_PATH}/`)) {
+    if (flagEventTimeLeft() > 0) return NextResponse.next();
+    return NextResponse.redirect(new URL("/", request.url), 303);
+  }
+
   if (!supabaseEnv) return NextResponse.next();
 
   let response = NextResponse.next({ request });
@@ -29,5 +38,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/events/:path*", "/helpline/:path*", "/admin/:path*", "/auth/:path*", "/join", "/account/:path*", "/members/:path*"],
+  matcher: ["/events/:path*", "/helpline/:path*", "/admin/:path*", "/auth/:path*", "/join", "/account/:path*", "/members/:path*", "/know-your-flag/:path*"],
 };

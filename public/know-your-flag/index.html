@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/know-your-flag/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Know Your Flag</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter+Tight:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* The website's look (src/app/globals.css): its fonts, colours, frosted cards, pill buttons and
+   ribbed ember backdrop. The flag keeps its official green and red. */
+:root{color-scheme:dark;--bg:#000;--panel:#0d0907;--panel2:#15100d;--edge:rgb(255 255 255/.1);--field:#080504;--ink:#fff;--body:#e6e1dd;--mute:#9a918b;--dim:#5f5752;--or:#f57c48;--or2:#ffc9a6;--lava:#c84a1a;--err:#ff6b6b;--g:#006a4e;--r:#f42a41;
+--display:Michroma,"Eurostile Extended",ui-sans-serif,sans-serif;--sans:"Inter Tight",ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--body);font:400 16px/1.55 var(--sans);overflow-x:clip}
+body::before,body::after{content:"";position:absolute;inset:0 0 auto;height:70rem;z-index:-1;pointer-events:none}
+body::before{background:radial-gradient(36rem 14rem at 50% 12rem,rgb(200 74 26/.22),transparent),radial-gradient(50rem 16rem at 50% 14rem,rgb(120 48 18/.7),transparent),linear-gradient(to bottom,#1b1816 0,#170d0a 20%,#130907 38%,#0d0605 55%,#000 80%)}
+body::after{height:48rem;background:repeating-linear-gradient(90deg,rgb(255 255 255/.075) 0 1px,transparent 1px 32px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+body{position:relative;isolation:isolate;-webkit-font-smoothing:antialiased}
+html{background:#000;cursor:url("/cursors/chrome-32.png") 1 1,auto}
+a[href],button:not(:disabled){cursor:url("/cursors/molten-32.png") 1 1,pointer}
+::selection{background:rgb(245 124 72/.4);color:#fff}
+a{color:var(--or)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--edge)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+header img{height:46px;width:auto;display:block}
+.day{text-align:right;line-height:1.2}
+.day b{display:block;font:800 20px/1.2 "Noto Sans Bengali",var(--sans);color:var(--or)}
+.day span{font-size:14px;color:var(--body)}
+.head{display:flex;align-items:end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:26px 16px}
+h1,h2,.mside h3,.dhead b{font-family:var(--display);font-weight:400;color:var(--ink);letter-spacing:-.02em;-webkit-text-stroke:.028em currentColor}
+h1{margin:0;font-size:clamp(26px,4.6vw,50px);line-height:1.1}
+.head p{margin:12px 0 0;color:var(--body);max-width:52ch}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:700 13px/1 var(--mono);padding:9px 11px;border-radius:999px;background:rgb(255 255 255/.04);border:1px solid var(--edge);color:var(--body);white-space:nowrap}
+.pill.on{border-color:var(--or);color:var(--ink)}
+.pill.done{color:var(--or)}
+.game{display:grid;gap:16px;padding-bottom:28px;align-items:start}
+@media(min-width:900px){.game{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+.card{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--edge);border-radius:20px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgb(255 255 255/.04);border-bottom:1px solid var(--edge);font:700 13px/1 var(--mono);color:var(--mute)}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--dim)}
+.bar i:first-child{background:var(--or)}.bar i:nth-child(2){background:var(--ink)}
+.bar span{margin-left:8px;color:var(--ink)}
+.bar em{margin-left:auto;font-style:normal;white-space:nowrap}
+.board{position:relative;aspect-ratio:1000/640;touch-action:none;user-select:none;-webkit-user-select:none}
+.board svg{position:absolute;inset:0;width:100%;height:100%}
+.board svg text{font:700 22px var(--mono);paint-order:stroke;stroke:#000;stroke-width:6px}
+.board svg text.rl{font-size:17px;stroke-width:4px}
+.board svg text.tip{font-size:24px}
+.board.shake{animation:shake .42s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+[data-drag]{cursor:grab}
+.dragging [data-drag]{cursor:grabbing}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.pop{position:absolute;left:50%;top:42%;z-index:6;transform:translate(-50%,-50%);text-align:center;pointer-events:none;font-weight:800;line-height:1;animation:pop 1.3s ease-out forwards}
+.pop b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(28px,5.6vw,56px);letter-spacing:-.02em;color:var(--or);text-shadow:0 4px 0 #000}
+.pop span{display:block;margin-top:6px;font:700 clamp(16px,2.6vw,24px) var(--mono);color:#fff;text-shadow:0 2px 0 #000}
+.pop.bad b{color:var(--err)}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
+.clock{position:absolute;left:14.5%;top:1.4%;z-index:4;font:700 clamp(12px,1.9vw,18px)/1 var(--mono);color:var(--ink);display:none;gap:10px;align-items:center}
+.clock.show{display:flex}
+.clock em{font-style:normal;color:var(--or)}
+.over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--panel);text-align:center;padding:12px;z-index:3}
+.over.show{display:flex}
+.board.omode{aspect-ratio:auto;min-height:clamp(300px,40vw,520px)}
+.board.omode svg{display:none}
+.board.omode .over{position:relative;min-height:inherit}
+.end canvas{width:min(55%,380px);aspect-ratio:5/3.4}
+.end .bn{font:800 clamp(24px,4vw,38px)/1.2 "Noto Sans Bengali",sans-serif;color:var(--ink);margin-top:4px}
+.end .en{font-weight:600;color:var(--or)}
+.end .rank{margin-top:6px;font:700 clamp(14px,2vw,17px) var(--mono);color:var(--ink);background:var(--panel2);border:1px solid var(--or);border-radius:999px;padding:6px 14px}
+.end .mute{position:absolute;top:12px;right:12px;min-height:40px;padding:0 14px;font-size:14px}
+.quiz{justify-content:flex-start;padding:clamp(14px,3vw,30px);text-align:left;align-items:stretch;gap:10px}
+.qhead{display:flex;justify-content:space-between;gap:12px;font:700 14px var(--mono);color:var(--mute)}
+.qtime{height:8px;border-radius:9px;background:var(--panel2);overflow:hidden}
+.qtime i{display:block;height:100%;width:100%;background:var(--or);transform-origin:left}
+.qq{font-size:clamp(19px,2.8vw,28px);font-weight:600;color:var(--ink);line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{border-radius:14px;text-align:left;min-height:52px;padding:8px 14px;font-size:clamp(14px,1.9vw,16px);font-weight:600;line-height:1.25}
+.opts button b{color:var(--or);font-family:var(--mono);margin-right:8px}
+.opts button.right{background:var(--g);border-color:#29a37f}
+.opts button.wrong{background:#5a1a20;border-color:var(--err)}
+.qwhy{min-height:1.5em;color:var(--or2);font-size:15px;margin:0}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.opts button{min-height:44px}.quiz{gap:6px}}
+.side{display:flex;flex-direction:column;gap:16px}
+.code{font:15px/1.75 var(--mono);padding:14px 16px 16px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.code .n{color:var(--dim);display:inline-block;width:2.2em;user-select:none}
+.k{color:var(--or);font-weight:700}.c{color:var(--mute);font-style:italic}.s{color:var(--or2)}.q{color:var(--err);font-weight:700}.v{color:var(--ink);font-weight:700}
+.ask{padding:0 16px 16px;margin:0;font-size:16px}
+.form{display:none;gap:12px;padding:0 16px 16px;margin:0}
+.form.show{display:grid}
+.form label{font-size:14px;font-weight:600;color:var(--ink);display:grid;gap:5px}
+.form input{font:16px var(--sans);min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--edge);background:var(--field);color:var(--ink);width:100%}
+.form input:focus-visible{outline:3px solid var(--or2);outline-offset:1px}
+.form input[aria-invalid=true]{border-color:var(--err)}
+.form small{color:var(--mute);font-size:13px;line-height:1.45}
+.form small.bad{color:var(--err)}
+.form button{justify-self:start}
+.score{margin-bottom:28px}
+.score .live{width:9px;height:9px;border-radius:50%;background:#29d39a;animation:live 1.6s ease-in-out infinite}
+.score .live.off{background:var(--dim);animation:none}
+@keyframes live{50%{opacity:.25}}
+.rows{max-height:460px;overflow:auto}
+.score table{width:100%;border-collapse:collapse;font-size:16px}
+.score th{position:sticky;top:0;background:var(--panel);text-align:left;font:700 13px var(--mono);color:var(--mute);padding:12px 16px 8px}
+.score td{padding:10px 16px;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+.score th:first-child,.score td:first-child{width:4.2em}
+.score .num{text-align:right;font-family:var(--mono);font-weight:700;white-space:nowrap}
+.score td:first-child{font-family:var(--mono);font-weight:700;color:var(--mute)}
+.score tr.top td:first-child,.score td.pts{color:var(--or)}
+.score tr.me td{background:rgba(245,124,72,.14)}
+.score p{margin:0;padding:14px 16px;color:var(--mute);font-size:15px}
+.score .mine{border-top:1px solid var(--edge);color:var(--ink)}
+@media(max-width:600px){.score table{font-size:15px}.score th,.score td{padding-inline:8px}.score th:first-child,.score td:first-child{width:2.8em;padding-left:14px}.score th:last-child,.score td:last-child{padding-right:14px}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;padding:0 16px 16px}
+button{font:500 15px var(--sans);letter-spacing:.01em;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--edge);background:rgb(255 255 255/.04);color:var(--ink);transition:box-shadow .18s,border-color .18s,background-color .18s}
+.ctl button,.form button,.mside button,.dhead button,.end .mute{text-transform:uppercase}
+button:hover{border-color:rgb(245 124 72/.55);box-shadow:0 10px 36px -12px rgb(245 124 72/.45)}
+button:focus-visible,.sw:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+button.go{background:var(--lava);border-color:var(--lava);color:#fff}
+button.go:hover{box-shadow:0 0 0 1px rgb(245 124 72/.7),0 10px 36px -8px rgb(245 124 72/.65)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.sws{display:none;padding:0 16px 16px;gap:14px;flex-direction:column}
+.sws.show{display:flex}
+.sws p{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:58px;height:46px;border-radius:10px;border:2px solid var(--edge);cursor:pointer;padding:0}
+.sw.pick{border-color:var(--ink);box-shadow:0 0 0 3px var(--or)}
+.typein{padding:0 16px 16px;display:grid;gap:8px}
+.typein p{margin:0;font-size:14px;color:var(--mute)}
+.tfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px}
+.tfields label{font:700 13px var(--mono);color:var(--mute);display:grid;gap:4px}
+.tfields input{font:700 18px var(--mono);min-height:46px;padding:0 10px;border-radius:10px;border:1px solid var(--edge);background:var(--field);color:var(--ink);width:100%}
+.tfields input:focus-visible{outline:3px solid var(--or2);outline-offset:1px}
+.tfields input[aria-invalid=true]{border-color:var(--err)}
+.bar .fair{color:#29d39a;margin-left:14px;white-space:nowrap}.bar .fair.bad{color:var(--err)}
+.term{font:14px/1.7 var(--mono);padding:12px 16px 16px;min-height:180px;max-height:260px;overflow:auto}
+.term div{white-space:pre-wrap;overflow-wrap:anywhere}
+.term .p{color:var(--or);font-weight:700}.term .ok{color:var(--or);font-weight:700}.term .bad{color:var(--err);font-weight:700}.term .m{color:var(--mute)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;padding-block:8px 32px}
+.spec div{background:rgb(255 255 255/.04);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+.spec b{display:block;font-family:var(--display);font-weight:400;font-size:18px;color:var(--or);line-height:1.2}
+.spec span{font-size:14px;color:var(--mute)}
+.spec.lock div b{filter:blur(7px)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px;overflow:auto}
+[hidden]{display:none!important}
+.mbox{display:flex;gap:24px;align-items:center;background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:20px;max-width:760px;width:100%}
+.mbox img{height:min(76vh,720px);aspect-ratio:9/16;width:auto;border-radius:14px;border:1px solid var(--edge);background:#0b0b0b;flex:none}
+.mside{display:flex;flex-direction:column;gap:12px;flex:1}
+.mside h3{margin:0;font-size:20px;line-height:1.25}
+.mside label{font-size:14px;font-weight:600;display:grid;gap:5px}
+.mside input{font:16px var(--sans);min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--edge);background:var(--field);color:var(--ink)}
+.mside p{margin:0;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.mbox{flex-direction:column;padding:14px;gap:14px}.mbox img{height:auto;width:min(78vw,340px)}.mside{width:100%}}
+.dbox{width:min(100%,1100px,calc((100vh - 130px)*16/9));min-width:min(100%,320px);background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:14px;display:grid;gap:12px}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 4px 0}
+.dhead b{display:block;font-size:17px;line-height:1.3}
+.dhead span{font:14px var(--mono);color:var(--or)}
+.dbox video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;display:block}
+h2{font-size:clamp(18px,2.2vw,24px);margin:20px 0 16px;scroll-margin-top:20px}
+footer{border-top:1px solid var(--edge)}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding-block:24px}
+.logos{display:flex;align-items:center;gap:22px}
+.logos img{height:54px;width:auto}
+.logos img.cse{height:62px}
+.site{font-weight:500;font-size:clamp(18px,2.4vw,22px);text-decoration:none}
+.site:hover{text-decoration:underline}
+footer small{display:block;color:var(--mute);font-size:14px}
+@media(max-width:600px){header img{height:36px}.day b{font-size:17px}.code{font-size:14px}.pill{padding:8px 9px;font-size:12px}.end canvas{width:min(48%,380px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="/" aria-label="Back to the JUKTI website" title="Back to the JUKTI website"><img src="assets/jukti-white.webp" alt="JUKTI, Club of CSE, IUB"></a>
+  <div class="day"><b lang="bn">বিজয় দিবসের শুভেচ্ছা</b><span>16 December, Victory Day</span></div>
+</div></header>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1>Know Your Flag</h1>
+      <p>Most people draw the flag of Bangladesh wrong. Debug it in five levels, beat the clock, then take the 1971 bonus round.</p>
+    </div>
+    <div class="pills" id="pills"></div>
+  </div>
+
+  <div class="game">
+    <div class="card">
+      <div class="bar"><i></i><i></i><i></i><span>preview.svg</span><span class="fair" id="fair"></span><em id="status">3:2, centred, wrong colours</em></div>
+      <div class="board" id="board">
+        <svg id="svg" viewBox="0 0 1000 640" aria-label="Flag of Bangladesh game board"></svg>
+        <div class="clock" id="clock"><span>time <em id="secs">0.0s</em></span><span id="streak"></span></div>
+        <div class="over quiz" id="quiz">
+          <div class="qhead"><span id="qnum">Question 1 of 5</span><span id="qleft">12s</span></div>
+          <div class="qtime"><i id="qbar"></i></div>
+          <div class="qq" id="qq"></div>
+          <div class="opts" id="opts"></div>
+          <p class="qwhy" id="qwhy"></p>
+        </div>
+        <div class="over end" id="end">
+          <button class="mute" data-a="mute" id="mute" aria-pressed="true">Music: on</button>
+          <canvas id="wave" width="840" height="570" aria-hidden="true"></canvas>
+          <div class="bn">শুভ বিজয় দিবস</div>
+          <div class="en">Happy Victory Day. 55 years of freedom.</div>
+          <div class="rank" id="rank"></div>
+        </div>
+        <canvas id="fx" aria-hidden="true"></canvas>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="bar"><i></i><i></i><i></i><span id="file">flag.js</span><em id="lvlname">intro</em></div>
+        <pre class="code" id="code"></pre>
+        <p class="ask" id="ask"></p>
+        <form class="form" id="who" novalidate>
+          <label for="uname" id="unameWrap">Choose a username<input id="uname" autocomplete="nickname" maxlength="24" spellcheck="false"></label>
+          <small id="whoMsg" role="status"></small>
+        </form>
+        <div class="sws" id="sws">
+          <div><p>Green</p><div class="row" id="gRow"></div></div>
+          <div><p>Red</p><div class="row" id="rRow"></div></div>
+        </div>
+        <div class="typein" id="typein" hidden>
+          <p id="tnote">Or type the values. Units match the rulers: flag height = 6.</p>
+          <div class="tfields" id="tfields"></div>
+        </div>
+        <div class="ctl" id="ctl"></div>
+      </div>
+      <div class="card">
+        <div class="bar"><i></i><i></i><i></i><span>terminal</span><em>bash</em></div>
+        <div class="term" id="term"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="scoreboard">Live scoreboard</h2>
+  <div class="card score">
+    <div class="bar"><b class="live off" id="liveDot" aria-hidden="true"></b><span>scoreboard</span><em id="players"></em></div>
+    <div class="rows" id="rows"><p>Loading the scoreboard...</p></div>
+    <p class="mine" id="mine" hidden></p>
+  </div>
+
+  <h2>The official spec</h2>
+  <div class="spec lock" id="spec">
+    <div><b data-spec="10 : 6">? : ?</b><span>Length to width</span></div>
+    <div><b data-spec="0.45 L">?.?? L</b><span>Circle centre from the pole</span></div>
+    <div><b data-spec="L / 5">L / ?</b><span>Circle radius</span></div>
+    <div><b data-spec="#006A4E">#??????</b><span>Bottle green</span></div>
+    <div><b data-spec="#F42A41">#??????</b><span>Red</span></div>
+  </div>
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <img id="badgeImg" alt="Your Know Your Flag story badge">
+    <div class="mside">
+      <h3 id="mTitle">Your Victory Day badge</h3>
+      <label id="bnameWrap" for="bname">Name on the badge<input id="bname" maxlength="40" autocomplete="name"></label>
+      <button class="go" id="bsave">Save badge</button>
+      <button id="bclose">Close</button>
+      <p id="bmsg"></p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="docm" hidden role="dialog" aria-modal="true" aria-labelledby="docTitle">
+  <div class="dbox">
+    <div class="dhead">
+      <div><b id="docTitle">The story of our flag</b><span>A short documentary, about 2.5 minutes</span></div>
+      <button id="dskip">Skip to my result</button>
+    </div>
+    <video id="docv" src="assets/flag-story.mp4" poster="assets/flag-story.jpg" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+
+<footer><div class="wrap">
+  <div class="logos">
+    <img src="assets/jukti-white.webp" alt="JUKTI, Club of CSE, IUB" id="logoImg">
+    <img class="cse" src="assets/cse-white.webp" alt="CSE Department">
+  </div>
+  <div>
+    <a class="site" href="https://www.juktiverse.com" target="_blank" rel="noopener">www.juktiverse.com</a>
+    <small>Made by JUKTI, Club of CSE, IUB, for 16 December 2026.</small>
+  </div>
+</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const svg = $('svg'), board = $('board');
+const X0 = 110, Y0 = 80, H = 480, WOK = 800;
+const GOOD = {g:'#006A4E', r:'#F42A41'};
+const GREENS = ['#006A4E','#00A651','#008000','#2E7D32'];
+const REDS = ['#F42A41','#FF0000','#D21034','#E4572E'];
+const LV = [
+  {id:'ratio', name:'Ratio', ask:'Drag the orange handle on the flag\'s edge until the proportions are right.',
+   learn:'Length to width is 10:6. A flag 600 high is 1000 long. 3:2 is the usual mistake.'},
+  {id:'pos', name:'Centre', ask:'Drag the red circle to exactly where it belongs.',
+   learn:'The centre sits at 45% of the length from the pole (9/20), at half the height. Not the middle.'},
+  {id:'size', name:'Radius', ask:'Drag the orange handle to set the size of the circle.',
+   learn:'The radius is one fifth of the length: 200 on a 1000-long flag.'},
+  {id:'colour', name:'Colours', ask:'Pick the official green and the official red.',
+   learn:'Bottle green #006A4E and red #F42A41. Bright #00A651 and pure #FF0000 are the usual mistakes.'},
+  {id:'all', name:'Final', ask:'Everything at once. Move the circle and size it.',
+   learn:'Spec: 10:6, centre at 0.45 L and 0.5 W, radius L/5. That is the flag of 16 December.'}
+];
+const QUIZ = [
+  {q:'On which date in 1971 did the Pakistani forces surrender in Dhaka?', a:['16 December','26 March','14 December','21 February'], why:'16 December 1971 is Victory Day.'},
+  {q:'About how long did the Liberation War last?', a:['9 months','3 months','6 months','2 years'], why:'From 26 March to 16 December 1971: about nine months.'},
+  {q:'Where in Dhaka was the Instrument of Surrender signed?', a:['Ramna Race Course','Lalbagh Fort','Ahsan Manzil','Kamalapur'], why:'At Ramna Race Course, today\'s Suhrawardy Udyan.'},
+  {q:'How many triangular planes form the National Memorial at Savar?', a:['7','5','9','3'], why:'Seven, for seven stages of the struggle from 1952 to 1971.'},
+  {q:'Which day is observed on 14 December?', a:['Martyred Intellectuals Day','Independence Day','Language Martyrs\' Day','Armed Forces Day'], why:'On 14 December we remember the intellectuals killed in 1971.'},
+  {q:'What was inside the red circle of the flag raised in 1971?', a:['A yellow map of Bangladesh','A white star','A crescent','Nothing'], why:'The map was removed when the current flag was adopted.'},
+  {q:'When was the current flag, without the map, officially adopted?', a:['17 January 1972','16 December 1971','26 March 1971','21 February 1972'], why:'The flag we use today was adopted on 17 January 1972.'},
+  {q:'Which day is Independence Day of Bangladesh?', a:['26 March','16 December','21 February','15 August'], why:'Independence was declared on 26 March 1971.'},
+  {q:'Into how many sectors was Bangladesh divided during the Liberation War?', a:['11','7','9','15'], why:'The war was fought across 11 sectors, each under a sector commander.'},
+  {q:'How many freedom fighters received the Bir Sreshtho, the highest gallantry award?', a:['7','5','11','3'], why:'Seven freedom fighters were honoured with the Bir Sreshtho.'},
+  {q:'Operation Searchlight, the crackdown that started the war, began on which night?', a:['25 March 1971','7 March 1971','14 August 1971','3 December 1971'], why:'It began on the night of 25 March 1971.'},
+  {q:'In which district was the Mujibnagar government sworn in on 17 April 1971?', a:['Meherpur','Chattogram','Sylhet','Khulna'], why:'At Baidyanathtala in Meherpur, renamed Mujibnagar.'}
+];
+// typed inputs per level, in ruler units (flag height = 6); [state key, label, min, max]
+const FIELDS = {
+  ratio: [['w', 'Length W', 7, 10.875]],
+  pos: [['cx', 'Centre x', 0, 'w'], ['cy', 'Centre y', 0, 6]],
+  size: [['r', 'Radius r', 0.375, 3.125]],
+  colour: [['g', 'Green hex'], ['rc', 'Red hex']],
+  all: [['cx', 'Centre x', 0, 'w'], ['cy', 'Centre y', 0, 6], ['r', 'Radius r', 0.375, 3.125]]
+};
+const AWAY_PEN = 25, AWAY_FLAG = 3, AWAY_GRACE = 1000;
+const QTIME = 12, MAXRAW = 5*(100+20) + 4*10 + 5*25;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const rnd = (a,b) => a + Math.random()*(b-a);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => a.map(v => [Math.random(), v]).sort((p,q) => p[0]-q[0]).map(p => p[1]);
+const framed = (() => { try { return window.self !== window.top; } catch(e) { return true; } })();
+
+// this device: undefined while checking, false when the site can't be reached, else {status: new | unfinished | locked | finished, ...}
+let S, player, problem = '';
+function fresh(){ return {phase:'intro', lvl:0, scores:[], acc:[], streak:0, revealed:false, st:{}, term:[], quiz:null, save:null, player: null, away:0, awayMs:0, penalty:0}; }
+
+function setupLevel(){
+  const id = LV[S.lvl].id;
+  const w = id === 'ratio' ? 720 : WOK;
+  let st = {w, cx:0.45*w, cy:H/2, r:0.2*w, g:GOOD.g, rc:GOOD.r};
+  if(id === 'pos'){ st.cx = rnd(0.68,0.8)*w; st.cy = rnd(0.3,0.7)*H; }
+  if(id === 'size'){ st.r = (Math.random() < .5 ? rnd(0.11,0.14) : rnd(0.26,0.29))*w; }
+  if(id === 'colour'){ st.g = null; st.rc = null; st.gs = shuffle(GREENS); st.rs = shuffle(REDS); }
+  if(id === 'all'){ st.cx = rnd(0.62,0.78)*w; st.cy = rnd(0.32,0.68)*H; st.r = rnd(0.1,0.14)*w; }
+  S.st = st; S.revealed = false; S.t0 = performance.now(); S.secs = 0;
+}
+
+// ---------- scoring ----------
+function score(){
+  const st = S.st, id = LV[S.lvl].id;
+  const ratio = st.w / H, posErr = Math.hypot(st.cx/st.w - 0.45, (st.cy - H/2)/st.w), rErr = Math.abs(st.r/st.w - 0.2)/0.2;
+  const sPos = clamp(100 - posErr*1400, 0, 100), sR = clamp(100 - rErr*250, 0, 100);
+  if(id === 'ratio') return {s: clamp(100 - Math.abs(ratio - 10/6)/(10/6)*800, 0, 100), msg:`W:H = ${ratio.toFixed(3)}`};
+  if(id === 'pos') return {s: sPos, msg:`cx = ${(st.cx/st.w).toFixed(3)} L  cy = ${(st.cy/H).toFixed(3)} W`};
+  if(id === 'size') return {s: sR, msg:`r = ${(st.r/st.w).toFixed(3)} L`};
+  if(id === 'colour') return {s: (st.g === GOOD.g ? 50 : 0) + (st.rc === GOOD.r ? 50 : 0), msg:`green ${st.g}  red ${st.rc}`};
+  return {s: (sPos + sR)/2, msg:`cx ${(st.cx/st.w).toFixed(3)}  cy ${(st.cy/H).toFixed(3)}  r ${(st.r/st.w).toFixed(3)}`};
+}
+const rawTotal = () => Math.max(0, S.scores.reduce((a, b) => a + (b || 0), 0) + (S.quiz ? S.quiz.pts : 0) - (S.penalty || 0));
+const total = () => Math.round(rawTotal());
+const maxTotal = () => MAXRAW;
+function rank(){
+  const p = rawTotal() / MAXRAW;
+  if(p >= .9) return 'Spec Master';
+  if(p >= .75) return 'Senior Debugger';
+  if(p >= .55) return 'Junior Debugger';
+  return 'Flag Intern';
+}
+function grade(){
+  const p = rawTotal() / MAXRAW;
+  const tail = p >= .9 ? 'Flag-perfect, and fast.' : p >= .75 ? 'Nearly to spec.' : p >= .55 ? 'A few bugs left. The spec is below.' : 'Back to the spec sheet. It is right below.';
+  return `${total()} of ${maxTotal()} points. ${tail}`;
+}
+
+// ---------- rulers + live meter (units: flag height = 6) ----------
+const U = H/6, RB = Y0 + H + 12, RL = 62, RLEN = 870;
+const u = v => (v/U).toFixed(2);
+function rulers(){
+  let s = `<rect x="${X0}" y="${RB}" width="${RLEN}" height="28" rx="4" fill="#1b1b1b" stroke="#333"/>
+    <rect x="${RL-30}" y="${Y0}" width="30" height="${H}" rx="4" fill="#1b1b1b" stroke="#333"/>`;
+  for(let i = 0; i*U/4 <= RLEN; i++){
+    const x = X0 + i*U/4, m = i%4 === 0 ? 18 : i%2 === 0 ? 11 : 6;
+    s += `<line x1="${x}" y1="${RB}" x2="${x}" y2="${RB+m}" stroke="#8a8a8a" stroke-width="${i%4 ? 1.5 : 2.5}"/>`;
+    if(i%4 === 0) s += `<text class="rl" x="${x}" y="${RB+50}" text-anchor="middle" fill="#9b9b9b">${i/4}</text>`;
+  }
+  for(let i = 0; i <= 24; i++){
+    const y = Y0 + i*U/4, m = i%4 === 0 ? 18 : i%2 === 0 ? 11 : 6;
+    s += `<line x1="${RL}" y1="${y}" x2="${RL-m}" y2="${y}" stroke="#8a8a8a" stroke-width="${i%4 ? 1.5 : 2.5}"/>`;
+    if(i%4 === 0) s += `<text class="rl" x="${RL-36}" y="${y+6}" text-anchor="end" fill="#9b9b9b">${i/4}</text>`;
+  }
+  return s;
+}
+function markers(st, id){
+  const O = 'var(--or)', bx = x => `<line x1="${x}" y1="${RB-2}" x2="${x}" y2="${RB+30}" stroke="${O}" stroke-width="5"/>`;
+  const ly = y => `<line x1="${RL-32}" y1="${y}" x2="${RL+2}" y2="${y}" stroke="${O}" stroke-width="5"/>`;
+  let s = '';
+  if(id === 'ratio' || !id) s += bx(X0 + st.w) + ly(Y0 + H);
+  if(id === 'pos' || id === 'all' || !id){
+    const x = X0 + st.cx, y = Y0 + st.cy;
+    s += `<line x1="${x}" y1="${y}" x2="${x}" y2="${RB}" stroke="#fff" stroke-width="2" stroke-dasharray="4 6" opacity=".55" pointer-events="none"/>
+      <line x1="${RL}" y1="${y}" x2="${x}" y2="${y}" stroke="#fff" stroke-width="2" stroke-dasharray="4 6" opacity=".55" pointer-events="none"/>` + bx(x) + ly(y);
+  }
+  if(id === 'size' || id === 'all'){
+    const x = X0 + st.cx;
+    s += `<rect x="${x}" y="${RB}" width="${st.r}" height="28" fill="${O}" opacity=".35"/>` + bx(x) + bx(x + st.r);
+  }
+  return s;
+}
+function meter(st, id){
+  const f = (v, base) => (v/base).toFixed(3);
+  if(id === 'ratio') return `W ${u(st.w)}  H 6.00  W:H ${(st.w/H).toFixed(3)}`;
+  if(id === 'pos') return `cx ${u(st.cx)} = ${f(st.cx, st.w)}W   cy ${u(st.cy)} = ${f(st.cy, H)}H`;
+  if(id === 'size') return `r ${u(st.r)} = ${f(st.r, st.w)}W   d ${u(2*st.r)}`;
+  if(id === 'colour') return `green ${st.g || '------'}   red ${st.rc || '------'}`;
+  return `cx ${f(st.cx, st.w)}W  cy ${f(st.cy, H)}H  r ${f(st.r, st.w)}W`;
+}
+function tip(st){
+  if(!drag) return '';
+  let x, y, t;
+  if(drag.kind === 'edge'){ x = X0 + st.w - 24; y = Y0 + H/2 - 34; t = `W ${u(st.w)}`; }
+  if(drag.kind === 'move'){ x = X0 + st.cx; y = Y0 + st.cy - st.r - 16; t = `(${u(st.cx)}, ${u(st.cy)})`; }
+  if(drag.kind === 'size'){ x = X0 + st.cx + st.r; y = Y0 + st.cy - 34; t = `r ${u(st.r)}`; }
+  y = Math.max(y, 30);
+  return `<text class="tip" x="${x}" y="${y}" text-anchor="${drag.kind === 'edge' ? 'end' : 'middle'}" fill="var(--or)" pointer-events="none">${t}</text>`;
+}
+
+// ---------- drawing ----------
+function flagSVG(st, opts = {}){
+  const g = st.g || '#3a3a3a', rc = st.rc || '#5a5a5a';
+  return `<rect x="${X0-18}" y="${Y0-34}" width="12" height="${H+120}" rx="5" fill="#cfcfcf"/>
+    <rect x="${X0-18}" y="${Y0-34}" width="4" height="${H+120}" fill="#fff" opacity=".55"/>
+    <circle cx="${X0-12}" cy="${Y0-40}" r="14" fill="var(--or)"/>
+    <rect x="${X0}" y="${Y0}" width="${st.w}" height="${H}" fill="${g}"/>
+    <circle cx="${X0+st.cx}" cy="${Y0+st.cy}" r="${st.r}" fill="${rc}" ${opts.move ? 'data-drag="move"' : ''}/>`;
+}
+function handle(x, y, kind){
+  return `<g data-drag="${kind}"><circle cx="${x}" cy="${y}" r="38" fill="transparent"/>
+    <circle cx="${x}" cy="${y}" r="17" fill="var(--or)" stroke="#fff" stroke-width="4"/></g>`;
+}
+function reveal(st, id){
+  const T = 'var(--or)';
+  let s = '';
+  if(id === 'ratio'){
+    s += `<rect x="${X0}" y="${Y0}" width="${WOK}" height="${H}" fill="none" stroke="${T}" stroke-width="4" stroke-dasharray="14 10"/>
+      <text x="${X0+WOK-10}" y="${Y0-14}" text-anchor="end" fill="${T}">spec 10:6</text>`;
+  } else if(id !== 'colour'){
+    const tw = st.w, cx = X0 + 0.45*tw, cy = Y0 + H/2, r = 0.2*tw;
+    s += `<line x1="${X0+tw/2}" y1="${Y0-22}" x2="${X0+tw/2}" y2="${Y0+H+22}" stroke="#fff" stroke-width="3" stroke-dasharray="8 8" opacity=".75"/>
+      <text x="${X0+tw/2+8}" y="${Y0-28}" fill="#fff">middle</text>
+      <line x1="${cx}" y1="${Y0-22}" x2="${cx}" y2="${Y0+H+22}" stroke="${T}" stroke-width="4"/>
+      <text x="${cx-8}" y="${Y0-28}" text-anchor="end" fill="${T}">spec 0.45 W</text>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T}" stroke-width="5" stroke-dasharray="14 10"/>
+      <circle cx="${cx}" cy="${cy}" r="7" fill="${T}"/>`;
+    if(id === 'size' || id === 'all') s += `<line x1="${cx}" y1="${cy}" x2="${cx+r}" y2="${cy}" stroke="${T}" stroke-width="4"/><text x="${cx+r/2}" y="${cy-14}" text-anchor="middle" fill="#fff">L/5</text>`;
+  }
+  return s;
+}
+function draw(){
+  const st = S.st, id = S.phase === 'play' ? LV[S.lvl].id : null;
+  const showRuler = S.phase === 'intro' || S.phase === 'play';
+  let s = showRuler ? rulers() : '';
+  if(S.phase === 'intro'){
+    const bad = {w:720, cx:360, cy:H/2, r:192, g:'#00A651', rc:'#FF0000'};
+    s += flagSVG(bad) + markers(bad, null) + `<text x="990" y="45" text-anchor="end" fill="var(--err)">how most people draw it: 9 x 6</text>`;
+  } else if(S.phase === 'play'){
+    s += flagSVG(st, {move: !S.revealed && (id === 'pos' || id === 'all')});
+    if(!S.revealed){
+      if(id === 'ratio') s += `<line x1="${X0+st.w}" y1="${Y0}" x2="${X0+st.w}" y2="${Y0+H}" stroke="var(--or)" stroke-width="4" stroke-dasharray="10 8"/>` + handle(X0+st.w, Y0+H/2, 'edge');
+      if(id === 'size' || id === 'all') s += `<line x1="${X0+st.cx}" y1="${Y0+st.cy}" x2="${X0+st.cx+st.r}" y2="${Y0+st.cy}" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity=".7" pointer-events="none"/>` + handle(X0+st.cx+st.r, Y0+st.cy, 'size');
+    } else s += reveal(st, id);
+    if(showRuler){
+      s += markers(st, id) + tip(st);
+      s += `<circle cx="${990 - meter(st, id).length*13.3 - 18}" cy="18" r="7" fill="${drag ? 'var(--or)' : '#5e5e5e'}"/>
+        <text x="990" y="26" text-anchor="end" fill="${drag ? 'var(--or)' : '#fff'}">${esc(meter(st, id))}</text>`;
+    }
+  }
+  svg.innerHTML = s;
+}
+
+// ---------- side panel ----------
+function codeLines(){
+  const id = S.phase === 'play' ? LV[S.lvl].id : null, st = S.st, rv = S.revealed;
+  const val = v => `<span class="v">${v}</span>`;
+  const f = n => (Math.round(n*1000)/1000).toString();
+  const k = '<span class="k">const</span>';
+  if(S.phase === 'intro') return [
+    `<span class="c">// spot the bugs in this flag</span>`,
+    `${k} W = <span class="v">900</span>, H = <span class="v">600</span>;`,
+    `${k} cx = W / <span class="v">2</span>;`,
+    `${k} r  = H / <span class="v">2.5</span>;`,
+    `${k} GREEN = <span class="s">"#00A651"</span>;`,
+    `${k} RED   = <span class="s">"#FF0000"</span>;`,
+    `<span class="c">// 4 bugs, 5 levels, 1 bonus round</span>`];
+  if(S.phase === 'quiz') return [
+    `<span class="c">// bonus round: 1971</span>`,
+    `${k} round = <span class="s">"Liberation War"</span>;`,
+    `${k} perAnswer = <span class="v">20</span> + speedBonus;`,
+    `${k} timeLimit = <span class="v">${QTIME}</span>; <span class="c">// seconds</span>`,
+    `ask(questions[<span class="v">${S.quiz.i}</span>]);`];
+  if(S.phase === 'end') return [
+    `<span class="c">// the official spec</span>`,
+    `${k} W = <span class="v">1000</span>, H = W * <span class="v">0.6</span>;`,
+    `${k} cx = W * <span class="v">0.45</span>;`,
+    `${k} r  = W / <span class="v">5</span>;`,
+    `${k} GREEN = <span class="s">"#006A4E"</span>;`,
+    `${k} RED   = <span class="s">"#F42A41"</span>;`,
+    `<span class="k">while</span> (true) remember(<span class="v">1971</span>);`];
+  const L = [`<span class="c">// level ${S.lvl+1} of 5: ${LV[S.lvl].name.toLowerCase()}</span>`];
+  if(id === 'ratio') L.push(`${k} H = <span class="v">600</span>;`, `${k} W = ${val(f(600*st.w/H))};`);
+  if(id === 'pos') L.push(`${k} cx = W * ${val(f(st.cx/st.w))};`, `${k} cy = H * ${val(f(st.cy/H))};`);
+  if(id === 'size') L.push(`${k} r = W * ${val(f(st.r/st.w))};`);
+  if(id === 'colour') L.push(`${k} GREEN = ${st.g ? `<span class="s">"${st.g}"</span>` : '<span class="q">???</span>'};`, `${k} RED   = ${st.rc ? `<span class="s">"${st.rc}"</span>` : '<span class="q">???</span>'};`);
+  if(id === 'all') L.push(`${k} cx = W * ${val(f(st.cx/st.w))};`, `${k} cy = H * ${val(f(st.cy/H))};`, `${k} r  = W * ${val(f(st.r/st.w))};`);
+  L.push('drawFlag(W, H, cx, cy, r);');
+  if(rv) L.push(`<span class="c">// ${esc(LV[S.lvl].learn)}</span>`);
+  return L;
+}
+function saveLine(){
+  const sv = S.save;
+  if(sv === 'saving') return ' Saving your score...';
+  if(sv === 'saved') return player && player.rank ? ` Score saved. You are number ${player.rank} on the scoreboard.` : ' Score saved.';
+  if(sv === 'ended') return ' The event has ended, so this run is not on the scoreboard.';
+  if(sv === 'rejected') return ' This run could not be added to the scoreboard.';
+  if(sv === 'failed') return ' Your score could not be saved. Check your connection and press Retry.';
+  return '';
+}
+const WHO_NOTE = 'Your username, score and time appear on the public scoreboard. One try per person: we remember this device with a cookie, and keep a scrambled copy of your IP address to keep things fair.';
+const PROBLEMS = {
+  invalid_name: 'Use 2 to 24 letters or numbers. Spaces, dots, dashes and underscores are fine too.',
+  name_taken: 'That username is taken. Please choose another.',
+  rate_limited: 'Too many attempts. Please wait a minute and try again.',
+  ip_full: 'Too many people have played from this network. Try another connection, or ask a JUKTI member.',
+  failed: 'Could not start. Check your connection and try again.'
+};
+function introText(){
+  if(player && player.status === 'finished') return `You have played, ${player.name}: ${player.total} points${player.rank ? `, number ${player.rank} on the scoreboard` : ''}. Everyone gets one try. Thank you for playing!`;
+  if(player && player.status === 'locked') return `You have already used your try, ${player.name}. Follow the live scoreboard below.`;
+  const again = player && player.status === 'unfinished' ? `Welcome back, ${player.name}. Your last game was not finished, so you can start again one more time. ` : 'You get one try, so make it count. ';
+  return `${again}Drag or type the values. Faster commits earn up to 20 bonus points, and 90+ on consecutive levels earns a streak bonus. Fair play: stay on this tab. Leaving during a level costs ${AWAY_PEN} points, leaving during a question forfeits it, and every switch is reported to JUKTI.`;
+}
+const mayPlay = () => !!player && (player.status === 'new' || player.status === 'unfinished');
+function renderSide(){
+  $('code').innerHTML = codeLines().map((l, i) => `<span class="n">${i+1}</span>${l}`).join('\n');
+  const id = S.phase === 'play' ? LV[S.lvl].id : null;
+  $('file').textContent = S.phase === 'quiz' ? 'quiz.js' : 'flag.js';
+  $('lvlname').textContent = S.phase === 'play' ? `level ${S.lvl+1}/5` : S.phase === 'quiz' ? `bonus ${S.quiz.i+1}/5` : S.phase;
+  $('ask').textContent = S.phase === 'intro' ? introText()
+    : S.phase === 'end' ? grade() + saveLine() : S.phase === 'quiz' ? 'Answer before the bar runs out. Keys 1 to 4 work too.'
+    : (S.revealed ? LV[S.lvl].learn : LV[S.lvl].ask);
+  $('who').classList.toggle('show', S.phase === 'intro' && mayPlay());
+  $('unameWrap').hidden = !player || player.status !== 'new';
+  $('uname').setAttribute('aria-invalid', String(problem === 'invalid_name' || problem === 'name_taken'));
+  $('whoMsg').className = problem ? 'bad' : '';
+  $('whoMsg').textContent = problem ? PROBLEMS[problem] : WHO_NOTE;
+  const showSw = id === 'colour' && !S.revealed;
+  $('sws').classList.toggle('show', showSw);
+  if(showSw){
+    $('gRow').innerHTML = S.st.gs.map(c => `<button class="sw${S.st.g === c ? ' pick' : ''}" data-g="${c}" style="background:${c}" aria-label="green ${c}"></button>`).join('');
+    $('rRow').innerHTML = S.st.rs.map(c => `<button class="sw${S.st.rc === c ? ' pick' : ''}" data-r="${c}" style="background:${c}" aria-label="red ${c}"></button>`).join('');
+  }
+  let b = '';
+  if(S.phase === 'intro') b = mayPlay() ? `<button class="go" data-a="start" ${starting ? 'disabled' : ''}>${starting ? 'Starting...' : 'Start debugging'}</button>`
+    : player === undefined ? '<button disabled>Loading...</button>'
+    : player === false ? '<button class="go" data-a="whoami">Could not connect. Try again</button>' : '';
+  else if(S.phase === 'play') b = S.revealed
+    ? `<button class="go" data-a="next">${S.lvl === 4 ? 'Bonus round: 1971' : 'Next level'}</button>`
+    : `<button class="go" data-a="commit" ${id === 'colour' && !(S.st.g && S.st.rc) ? 'disabled' : ''}>Commit</button>`;
+  else if(S.phase === 'quiz') b = S.quiz.answered ? `<button class="go" data-a="qnext">${S.quiz.i === 4 ? 'See my result' : 'Next question'}</button>` : '';
+  else b = `${S.save === 'failed' ? '<button class="go" data-a="retry">Retry saving</button>' : ''}<button data-a="copy" id="copyBtn">Copy my score</button><button class="${S.save === 'failed' ? '' : 'go'}" data-a="badge">Get my story badge</button>${docOK ? '<button data-a="doc">Watch the flag story</button>' : ''}`;
+  $('ctl').innerHTML = b;
+  const names = [...LV.map(l => l.name), '1971'];
+  $('pills').innerHTML = names.map((n, i) => {
+    const sc = i < 5 ? S.scores[i] : (S.quiz && S.quiz.i >= 4 && S.quiz.answered ? S.quiz.pts : null);
+    const on = (S.phase === 'play' && i === S.lvl) || (S.phase === 'quiz' && i === 5);
+    return `<span class="pill ${sc != null ? 'done' : on ? 'on' : ''}">${n} ${sc != null ? Math.round(sc) : '--'}</span>`;
+  }).join('');
+  $('term').innerHTML = S.term.map(t => `<div class="${t[0]}">${esc(t[1])}</div>`).join('');
+  $('term').scrollTop = 1e6;
+  $('status').textContent = S.phase === 'intro' ? '3:2, centred, wrong colours' : S.phase === 'end' ? 'to spec' : S.phase === 'quiz' ? 'bonus round' : (S.revealed ? 'validated' : 'editing...');
+  $('spec').classList.toggle('lock', S.phase !== 'end');
+  if(S.phase === 'end') document.querySelectorAll('[data-spec]').forEach(b => { b.textContent = b.dataset.spec; });
+  renderType();
+  const fair = $('fair');
+  fair.textContent = S.phase === 'intro' ? '' : S.away ? `left tab ${S.away}x` : 'fair play OK';
+  fair.classList.toggle('bad', !!S.away);
+  $('end').classList.toggle('show', S.phase === 'end');
+  $('quiz').classList.toggle('show', S.phase === 'quiz');
+  $('clock').classList.toggle('show', S.phase === 'play');
+  board.classList.toggle('omode', S.phase === 'quiz' || S.phase === 'end');
+  $('streak').textContent = S.streak >= 2 ? `${S.streak} in a row` : '';
+  if(S.phase === 'end') $('rank').textContent = `Rank: ${rank()}` + (S.away >= AWAY_FLAG ? `  |  flagged: left the tab ${S.away} times` : '');
+}
+
+// ---------- typed values ----------
+let tKey = '';
+const isHex = k => k === 'g' || k === 'rc';
+function renderType(){
+  const id = S.phase === 'play' && !S.revealed ? LV[S.lvl].id : null, F = id && FIELDS[id];
+  $('typein').hidden = !F;
+  if(!F){ tKey = ''; return; }
+  const key = S.runId + ':' + S.lvl;
+  if(key !== tKey){
+    tKey = key;
+    $('tnote').textContent = id === 'colour' ? 'Or type the hex codes, like #123ABC.' : 'Or type the values. Units match the rulers: flag height = 6. Press Enter to commit.';
+    $('tfields').innerHTML = F.map(([k, label]) => `<label>${label}<input data-t="${k}" autocomplete="off" spellcheck="false" ${isHex(k) ? 'maxlength="7" placeholder="#RRGGBB" autocapitalize="characters"' : 'inputmode="decimal" maxlength="7" placeholder="0.00"'}></label>`).join('');
+  }
+  $('tfields').querySelectorAll('input').forEach(inp => {
+    if(inp === document.activeElement) return;
+    const k = inp.dataset.t, v = S.st[k];
+    inp.value = isHex(k) ? (v || '') : (v/U).toFixed(2);
+    inp.removeAttribute('aria-invalid');
+  });
+}
+function typed(inp, final){
+  if(S.phase !== 'play' || S.revealed) return;
+  const k = inp.dataset.t, st = S.st, raw = inp.value.trim();
+  if(isHex(k)){
+    const m = ('#' + raw.replace(/^#/, '')).toUpperCase(), ok = /^#[0-9A-F]{6}$/.test(m);
+    st[k] = ok ? m : null;
+    inp.setAttribute('aria-invalid', String(!ok && (final || raw.length >= 7)));
+  } else {
+    const v = parseFloat(raw.replace(',', '.'));
+    if(!isFinite(v)){ if(final) inp.setAttribute('aria-invalid', 'true'); return; }
+    const f = FIELDS[LV[S.lvl].id].find(x => x[0] === k), lo = f[2], hi = f[3] === 'w' ? st.w/U : f[3];
+    inp.setAttribute('aria-invalid', String(v < lo || v > hi));
+    st[k] = clamp(v, lo, hi)*U;
+  }
+  render();
+}
+$('tfields').addEventListener('input', e => { const i = e.target.closest('input[data-t]'); if(i) typed(i, false); });
+$('tfields').addEventListener('change', e => { const i = e.target.closest('input[data-t]'); if(i) typed(i, true); });
+['paste', 'drop'].forEach(ev => $('tfields').addEventListener(ev, e => {
+  e.preventDefault();
+  $('tnote').textContent = 'Pasting is turned off. Type the values yourself.';
+}));
+function render(){ draw(); renderSide(); }
+
+// ---------- effects ----------
+let ac = null;
+function beep(f, d = .12, type = 'sine', v = .08){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch(e) {}
+}
+function popup(big, small, bad){
+  const d = document.createElement('div');
+  d.className = 'pop' + (bad ? ' bad' : '');
+  d.innerHTML = `<b>${esc(big)}</b><span>${esc(small)}</span>`;
+  board.appendChild(d); setTimeout(() => d.remove(), 1400);
+}
+function shake(){ board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake'); }
+const fx = $('fx'), fctx = fx.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let parts = [], fxOn = false;
+function confetti(n = 120){
+  if(still) return;
+  const r = board.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  fx.width = r.width*dpr; fx.height = r.height*dpr; fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ['#006A4E', '#F42A41', '#F57C48', '#ffffff'];
+  for(let i = 0; i < n; i++) parts.push({x: r.width*rnd(.3,.7), y: r.height*.45, vx: rnd(-7,7), vy: rnd(-12,-3), s: rnd(5,10), a: rnd(0,6), va: rnd(-.3,.3), c: cols[i%4], life: rnd(70,110)});
+  if(!fxOn){ fxOn = true; requestAnimationFrame(fxStep); }
+}
+function fxStep(){
+  const r = board.getBoundingClientRect();
+  fctx.clearRect(0, 0, r.width, r.height);
+  parts = parts.filter(p => p.life-- > 0);
+  for(const p of parts){
+    p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+    fctx.save(); fctx.translate(p.x, p.y); fctx.rotate(p.a); fctx.globalAlpha = Math.min(1, p.life/30);
+    fctx.fillStyle = p.c; fctx.fillRect(-p.s/2, -p.s/4, p.s, p.s/2); fctx.restore();
+  }
+  if(parts.length) requestAnimationFrame(fxStep); else { fxOn = false; fctx.clearRect(0, 0, r.width, r.height); }
+}
+
+// ---------- clock ----------
+setInterval(() => {
+  if(S && S.phase === 'play' && !S.revealed){ S.secs = (performance.now() - S.t0)/1000; $('secs').textContent = S.secs.toFixed(1) + 's'; }
+  if(S && S.phase === 'quiz' && !S.quiz.answered){
+    const left = QTIME - (performance.now() - S.quiz.t0)/1000;
+    $('qbar').style.transform = `scaleX(${clamp(left/QTIME, 0, 1)})`;
+    $('qleft').textContent = Math.max(0, Math.ceil(left)) + 's';
+    if(left <= 0) answer(-1);
+  }
+}, 100);
+
+// ---------- quiz ----------
+function startQuiz(){
+  S.phase = 'quiz';
+  S.quiz = {set: shuffle(QUIZ.map((_, i) => i)).slice(0, 5), i: 0, pts: 0, answered: false, opts: [], t0: 0};
+  S.term.push(['p', '$ node quiz.js --round 1971']);
+  showQ();
+}
+function showQ(){
+  const Q = S.quiz, item = QUIZ[Q.set[Q.i]];
+  Q.opts = shuffle(item.a.map((t, k) => ({t, ok: k === 0})));
+  Q.answered = false; Q.t0 = performance.now();
+  $('qnum').textContent = `Question ${Q.i+1} of 5`;
+  $('qq').textContent = item.q;
+  $('qwhy').textContent = '';
+  $('opts').innerHTML = Q.opts.map((o, k) => `<button data-opt="${k}"><b>${k+1}</b>${esc(o.t)}</button>`).join('');
+  render();
+}
+function answer(k, left){
+  const Q = S.quiz; if(Q.answered) return;
+  Q.answered = true;
+  const item = QUIZ[Q.set[Q.i]], ok = k >= 0 && Q.opts[k].ok, secs = (performance.now() - Q.t0)/1000;
+  const pts = ok ? 20 + Math.round(clamp(5 - secs/2, 0, 5)) : 0;
+  Q.pts += pts;
+  const btns = $('opts').querySelectorAll('button');
+  Q.opts.forEach((o, j) => { btns[j].disabled = true; if(o.ok) btns[j].classList.add('right'); else if(j === k) btns[j].classList.add('wrong'); });
+  $('qwhy').textContent = (ok ? 'Correct. ' : left ? 'You left the game, so this question is forfeited. ' : k < 0 ? 'Time is up. ' : 'Not quite. ') + item.why;
+  S.term.push([ok ? 'ok' : 'bad', `${ok ? 'PASS' : 'ERR '}  q${Q.i+1}  +${pts}`]);
+  if(ok){ beep(880); setTimeout(() => beep(1320), 110); popup('Correct', `+${pts}`); if(secs < 4) confetti(50); }
+  else { beep(196, .25, 'square', .05); shake(); }
+  renderSide();
+}
+
+// ---------- end music: Dhono Dhanno Pushpo Bhora (instrumental), fades in ----------
+const music = new Audio('assets/victory-music.mp3');
+music.preload = 'auto';
+music.addEventListener('error', () => { $('mute').hidden = true; });
+let fadeT = null, musicOn = true;
+function fadeTo(target, ms, done){
+  clearInterval(fadeT);
+  const v0 = music.volume, t0 = performance.now();
+  fadeT = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0)/ms);
+    music.volume = v0 + (target - v0)*k*k*(3 - 2*k);
+    if(k >= 1){ clearInterval(fadeT); if(done) done(); }
+  }, 40);
+}
+function musicIn(){
+  if(!musicOn) return;
+  try { music.volume = 0; music.currentTime = 0; const p = music.play(); if(p) p.catch(() => {}); fadeTo(0.85, 4500); } catch(e) {}
+}
+function musicOut(ms = 900){ fadeTo(0, ms, () => music.pause()); }
+
+// ---------- documentary: plays when the game ends, then the music fades in ----------
+const docv = $('docv');
+let docOK = true, docFromEnd = false;
+function celebrate(){ musicIn(); confetti(220); setTimeout(() => confetti(160), 700); }
+function openDoc(fromEnd){
+  docFromEnd = fromEnd;
+  $('dskip').textContent = fromEnd ? 'Close' : 'Skip to my result';
+  if(fromEnd) musicOut(400);
+  $('docm').hidden = false;
+  try { docv.currentTime = 0; const p = docv.play(); if(p) p.catch(() => {}); } catch(e) {}
+  $('dskip').focus();
+}
+function closeDoc(){
+  if($('docm').hidden) return;
+  docv.pause(); $('docm').hidden = true;
+  if(docFromEnd) musicIn(); else celebrate();
+}
+docv.addEventListener('ended', closeDoc);
+docv.addEventListener('error', () => { docOK = false; closeDoc(); if(S) renderSide(); });
+$('dskip').addEventListener('click', closeDoc);
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('docm').hidden) closeDoc(); });
+
+// ---------- story badge (1080 x 1920) ----------
+const BW = 1080, BH = 1920;
+let badgeBlob = null, badgeUrl = null;
+const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+function rr(x, X, Y, w, h, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+async function drawBadge(name){
+  await Promise.all(['400 92px Michroma', '600 34px "Inter Tight"', '400 30px "Inter Tight"', '800 96px "Noto Sans Bengali"']
+    .map(f => document.fonts.load(f).catch(() => {})));
+  const [logo, cse] = await Promise.all([loadImg('assets/jukti-white.webp'), loadImg('assets/cse-white.webp')]);
+  const c = document.createElement('canvas'); c.width = BW; c.height = BH;
+  const x = c.getContext('2d');
+  // ground: black, faint code grid, orange glow top, flag-colour glow behind the flag
+  x.fillStyle = '#0b0b0b'; x.fillRect(0, 0, BW, BH);
+  x.strokeStyle = 'rgba(255,255,255,0.035)'; x.lineWidth = 2;
+  for(let i = 0; i <= BW; i += 60){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i, BH); x.stroke(); }
+  for(let j = 0; j <= BH; j += 60){ x.beginPath(); x.moveTo(0, j); x.lineTo(BW, j); x.stroke(); }
+  let g = x.createRadialGradient(BW*0.85, 0, 0, BW*0.85, 0, 900); g.addColorStop(0, 'rgba(245,124,72,0.35)'); g.addColorStop(1, 'rgba(245,124,72,0)');
+  x.fillStyle = g; x.fillRect(0, 0, BW, BH);
+  g = x.createRadialGradient(540, 560, 0, 540, 560, 620); g.addColorStop(0, 'rgba(0,106,78,0.45)'); g.addColorStop(.6, 'rgba(244,42,65,0.10)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, BW, BH);
+  // header
+  if(logo){ const h = 92; x.drawImage(logo, 80, 150, h*logo.naturalWidth/logo.naturalHeight, h); }
+  if(cse) x.drawImage(cse, BW - 80 - 104, 144, 104, 104);
+  // waving flag on a pole
+  const fw = 720, fh = 432, fx = 200, fy = 330;
+  x.fillStyle = '#d6d6d6'; rr(x, fx - 22, fy - 40, 16, 600, 8); x.fill();
+  x.fillStyle = '#ffffff'; x.globalAlpha = .5; x.fillRect(fx - 20, fy - 40, 5, 600); x.globalAlpha = 1;
+  x.fillStyle = '#f57c48'; x.beginPath(); x.arc(fx - 14, fy - 48, 18, 0, 7); x.fill();
+  const src = document.createElement('canvas'); src.width = fw; src.height = fh;
+  { const s = src.getContext('2d'); s.fillStyle = GOOD.g; s.fillRect(0, 0, fw, fh); s.fillStyle = GOOD.r; s.beginPath(); s.arc(fw*0.45, fh/2, fw*0.2, 0, 7); s.fill(); }
+  x.save(); x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 40; x.shadowOffsetY = 24;
+  for(let i = 0; i < fw; i += 3){
+    const k = i/fw, ph = k*2*Math.PI*1.3 - 0.6, off = 22*Math.sin(ph)*k;
+    x.drawImage(src, i, 0, 3, fh, fx + i, fy + off, 3.6, fh);
+  }
+  x.restore();
+  for(let i = 0; i < fw; i += 3){
+    const k = i/fw, ph = k*2*Math.PI*1.3 - 0.6, off = 22*Math.sin(ph)*k, sh = Math.cos(ph)*k*.2;
+    x.fillStyle = sh > 0 ? `rgba(255,255,255,${sh*.55})` : `rgba(0,0,0,${-sh})`; x.fillRect(fx + i, fy + off, 3.6, fh);
+  }
+  // greeting + game name
+  x.textAlign = 'center';
+  x.fillStyle = '#ffffff'; x.font = '800 96px "Noto Sans Bengali", sans-serif'; x.fillText('শুভ বিজয় দিবস', 540, 905);
+  x.fillStyle = '#f57c48'; x.font = '400 50px Michroma, sans-serif'; x.fillText('KNOW YOUR FLAG', 540, 985);
+  x.fillStyle = '#9b9b9b'; x.font = '400 28px "Inter Tight", sans-serif'; x.fillText('16 December 2026  |  55 years of freedom', 540, 1035);
+  // name card
+  rr(x, 80, 1070, BW - 160, 230, 28); x.fillStyle = 'rgba(255,255,255,0.05)'; x.fill(); x.strokeStyle = 'rgba(245,124,72,0.6)'; x.lineWidth = 3; x.stroke();
+  x.fillStyle = '#9b9b9b'; x.font = '400 30px "Inter Tight", sans-serif'; x.fillText('This badge is awarded to', 540, 1128);
+  let nm = (name || 'Flag Debugger').trim(), size = 76;
+  x.font = `400 ${size}px Michroma, sans-serif`;
+  while(x.measureText(nm).width > BW - 240 && size > 34){ size -= 4; x.font = `400 ${size}px Michroma, sans-serif`; }
+  while(x.measureText(nm).width > BW - 240 && nm.length > 3) nm = nm.slice(0, -2).trimEnd() + '…';
+  x.fillStyle = '#ffffff'; x.fillText(nm, 540, 1230);
+  x.fillStyle = '#f57c48'; rr(x, 440, 1256, 200, 8, 4); x.fill();
+  // score ring
+  const cx = 290, cy = 1500, R = 150, p = clamp(total()/maxTotal(), 0, 1);
+  x.lineCap = 'round'; x.lineWidth = 30;
+  x.strokeStyle = 'rgba(255,255,255,0.10)'; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI*2); x.stroke();
+  x.strokeStyle = '#f57c48'; x.beginPath(); x.arc(cx, cy, R, -Math.PI/2, -Math.PI/2 + Math.PI*2*Math.max(p, .02)); x.stroke();
+  x.fillStyle = '#ffffff'; x.font = '400 76px Michroma, sans-serif'; x.fillText(String(total()), cx, cy + 22);
+  x.fillStyle = '#9b9b9b'; x.font = '400 28px "Inter Tight", sans-serif'; x.fillText(`of ${maxTotal()} points`, cx, cy + 66);
+  // rank + level bars
+  x.textAlign = 'left';
+  const bx = 500, bw = 500;
+  x.font = '700 34px ui-monospace, Menlo, Consolas, monospace';
+  const rk = rank(), rw = x.measureText(rk).width + 48;
+  rr(x, bx, 1340, rw, 60, 30); x.fillStyle = '#f57c48'; x.fill();
+  x.fillStyle = '#111'; x.fillText(rk, bx + 24, 1382);
+  const bars = [['Ratio', S.scores[0], 130], ['Centre', S.scores[1], 130], ['Radius', S.scores[2], 130], ['Colours', S.scores[3], 130], ['Final', S.scores[4], 130], ['1971', S.quiz ? S.quiz.pts : 0, 125]];
+  bars.forEach(([lab, v, mx], i) => {
+    const y = 1430 + i*48;
+    x.fillStyle = '#cfcfcf'; x.font = '600 26px "Inter Tight", sans-serif'; x.fillText(lab, bx, y + 20);
+    x.fillStyle = 'rgba(255,255,255,0.10)'; rr(x, bx + 130, y + 4, bw - 210, 18, 9); x.fill();
+    x.fillStyle = i === 5 ? '#ffc9a6' : '#f57c48'; rr(x, bx + 130, y + 4, Math.max(18, (bw - 210)*clamp((v || 0)/mx, 0, 1)), 18, 9); x.fill();
+    x.fillStyle = '#ffffff'; x.font = '700 24px ui-monospace, Menlo, Consolas, monospace'; x.textAlign = 'right'; x.fillText(String(Math.round(v || 0)), bx + bw, y + 20); x.textAlign = 'left';
+  });
+  // footer
+  x.textAlign = 'center';
+  x.font = '700 34px ui-monospace, Menlo, Consolas, monospace';
+  const segs = [['while', '#f57c48'], [' (true) ', '#f4f4f4'], ['remember', '#ffc9a6'], ['(1971);', '#f4f4f4']];
+  let tw = segs.reduce((a, s) => a + x.measureText(s[0]).width, 0), tx = 540 - tw/2;
+  x.textAlign = 'left'; for(const [t, col] of segs){ x.fillStyle = col; x.fillText(t, tx, 1850); tx += x.measureText(t).width; }
+  x.textAlign = 'center'; x.fillStyle = '#f57c48'; x.font = '700 44px "Inter Tight", sans-serif'; x.fillText('www.juktiverse.com', 540, 1775);
+  x.fillStyle = '#f57c48'; x.fillRect(0, BH - 14, BW, 14);
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+function badgeName(){ return (S.player ? S.player.name : ($('bname').value || (player && player.name) || '')).trim(); }
+let badgeTimer = null;
+async function refreshBadge(){
+  $('bmsg').textContent = 'Drawing your badge...';
+  badgeBlob = await drawBadge(badgeName());
+  if(badgeUrl) URL.revokeObjectURL(badgeUrl);
+  badgeUrl = URL.createObjectURL(badgeBlob);
+  $('badgeImg').src = badgeUrl;
+  $('bmsg').textContent = (framed && !dl) ? 'Press and hold the image (or right-click it) to save it.' : 'Story size, 1080 x 1920. Ready for Instagram or Facebook stories.';
+}
+function openBadge(){
+  $('bnameWrap').hidden = !!S.player;
+  if(!$('bname').value && player) $('bname').value = player.name || '';
+  $('bsave').hidden = framed && !dl;
+  $('bsave').textContent = 'Save badge'; $('bsave').disabled = false;
+  $('modal').hidden = false; refreshBadge(); $('bclose').focus();
+}
+function saveBadge(){
+  if(!badgeBlob) return;
+  const file = 'jukti-know-your-flag-badge.png', btn = $('bsave');
+  if(dl){
+    dl.save({filename: file, data: badgeBlob}).then(() => { btn.textContent = 'Badge saved'; }, err => {
+      if(err && err.code === 'declined') btn.textContent = 'Save badge';
+      else if(err && err.code === 'rate_limited') btn.textContent = 'Try again in a moment';
+      else { btn.hidden = true; $('bmsg').textContent = 'Press and hold the image (or right-click it) to save it.'; }
+    });
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(badgeBlob); a.download = file; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000); btn.textContent = 'Badge saved';
+}
+$('bname').addEventListener('input', () => { clearTimeout(badgeTimer); badgeTimer = setTimeout(refreshBadge, 350); });
+$('bsave').addEventListener('click', saveBadge);
+$('bclose').addEventListener('click', () => { $('modal').hidden = true; });
+$('modal').addEventListener('click', e => { if(e.target === $('modal')) $('modal').hidden = true; });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('modal').hidden) $('modal').hidden = true; });
+// in the Claude artifact viewer, saving goes through the downloads capability; on your own site, a normal download
+let dl = null;
+try { const p = window.claude?.use?.('downloads'); if(p) p.then(d => { dl = d; if(S) renderSide(); }, () => {}); } catch(e) {}
+
+// ---------- the player, runs and scores (served by the site, see src/app/know-your-flag) ----------
+// Answers {ok, status, data}; status 0 when the site can't be reached.
+async function api(path, options){
+  try {
+    const r = await fetch(path, options);
+    if(r.redirected){ ended(); return {ok: false, status: 410, data: null}; }
+    return {ok: r.ok, status: r.status, data: await r.json()};
+  } catch(e) { return {ok: false, status: 0, data: null}; }
+}
+// When the event is over, the site answers everything here by sending people home (src/proxy.ts).
+function ended(){ if(!S || S.phase === 'intro') location.replace('/'); }
+async function whoami(){
+  player = undefined; if(S) render();
+  const r = await api('player');
+  player = r.ok ? r.data.player : false;
+  if(S) render();
+  renderBoard();
+}
+let starting = false;
+async function begin(){
+  if(starting || !mayPlay()) return;
+  const name = player.status === 'new' ? $('uname').value : player.name;
+  starting = true; problem = ''; renderSide();
+  const r = await api('start', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name})});
+  starting = false;
+  if(!r.ok){
+    const why = r.data && r.data.error;
+    if(why === 'already_played'){ whoami(); return; }
+    problem = PROBLEMS[why] ? why : 'failed';
+    render();
+    if(why === 'invalid_name' || why === 'name_taken') $('uname').focus();
+    return;
+  }
+  musicOut();
+  S = fresh(); S.phase = 'play'; S.runId = r.data.run; S.player = {name: player.status === 'new' ? r.data.name : player.name};
+  S.term = [['p', 'jukti@cse:~$ node flag.js --debug'], ['m', `player: ${S.player.name}`]];
+  if(document.activeElement) document.activeElement.blur();
+  setupLevel(); beep(660); render();
+}
+$('who').addEventListener('submit', e => { e.preventDefault(); begin(); });
+$('uname').addEventListener('input', () => { if(problem){ problem = ''; renderSide(); } });
+async function submitScore(){
+  const run = S;
+  if(!run.runId || run.save === 'saving' || run.save === 'saved') return;
+  run.save = 'saving'; renderSide();
+  const r = await api('score', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+    run: run.runId, levels: run.scores, quiz: run.quiz.pts, away: run.away, awaySeconds: Math.round(run.awayMs/1000), penalty: run.penalty})});
+  run.save = r.ok ? 'saved' : r.status === 410 ? 'ended' : r.status === 422 ? 'rejected' : 'failed';
+  if(r.ok) player = r.data.player;
+  run.term.push(r.ok ? ['ok', 'PASS  score saved to the scoreboard'] : ['bad', run.save === 'failed' ? 'ERR   score not saved, press Retry' : 'ERR   run not accepted']);
+  renderSide();
+  loadBoard();
+}
+
+// ---------- live scoreboard: asks again every 5 seconds while the page is on screen ----------
+let scores = null, boardHTML = '';
+const clockTime = s => s < 3600 ? `${Math.floor(s/60)}:${String(s%60).padStart(2, '0')}` : '60:00+';
+function renderBoard(){
+  if(!scores) return;
+  const me = player ? player.key : undefined;
+  const html = scores.top.length
+    ? `<table><thead><tr><th>#</th><th>Player</th><th class="num">Points</th><th class="num">Time</th></tr></thead><tbody>${scores.top.map(t =>
+      `<tr class="${t.rank <= 3 ? 'top' : ''}${t.key === me ? ' me' : ''}"><td>${t.rank}</td><td>${esc(t.name)}${t.key === me ? ' (you)' : ''}</td><td class="num pts">${t.total}</td><td class="num">${clockTime(t.seconds)}</td></tr>`).join('')}</tbody></table>`
+    : '<p>No scores yet. Be the first on the board.</p>';
+  if(html !== boardHTML){ boardHTML = html; $('rows').innerHTML = html; }
+  $('players').textContent = `${scores.players} ${scores.players === 1 ? 'player' : 'players'}`;
+  const outside = !!player && player.rank && !scores.top.some(t => t.key === me);
+  $('mine').hidden = !outside;
+  if(outside) $('mine').textContent = `You: number ${player.rank} with ${player.total} points`;
+}
+async function loadBoard(){
+  const r = await api('scoreboard');
+  $('liveDot').classList.toggle('off', !r.ok);
+  if(r.ok){ scores = r.data; renderBoard(); }
+  else if(!scores) $('rows').innerHTML = '<p>The scoreboard is not available right now. Trying again...</p>';
+}
+setInterval(() => { if(!document.hidden) loadBoard(); }, 5000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) loadBoard(); });
+
+// ---------- actions ----------
+function act(a){
+  if(a === 'mute'){
+    musicOn = !musicOn;
+    const m = $('mute'); m.textContent = musicOn ? 'Music: on' : 'Music: off'; m.setAttribute('aria-pressed', musicOn);
+    if(musicOn){ const p = music.play(); if(p) p.catch(() => {}); fadeTo(0.85, 1500); } else musicOut(600);
+    return;
+  }
+  if(a === 'whoami'){ whoami(); return; }
+  if(a === 'retry'){ submitScore(); return; }
+  if(a === 'start'){
+    begin(); return;
+  }
+  if(a === 'commit'){
+    if(S.phase !== 'play' || S.revealed || (LV[S.lvl].id === 'colour' && !(S.st.g && S.st.rc))) return;
+    const r = score(), acc = r.s, secs = S.secs || (performance.now() - S.t0)/1000;
+    const speed = acc >= 70 ? Math.round(clamp(25 - secs, 0, 20)) : 0;
+    S.streak = acc >= 90 ? S.streak + 1 : 0;
+    const combo = S.streak >= 2 ? 10 : 0;
+    S.scores[S.lvl] = Math.round(acc) + speed + combo; S.acc[S.lvl] = acc; S.revealed = true;
+    const ok = acc >= 70;
+    S.term.push(['p', `$ validate --${LV[S.lvl].id}`], [ok ? 'ok' : 'bad', `${ok ? 'PASS' : 'ERR '}  ${r.msg}  +${Math.round(acc)}`]);
+    if(speed) S.term.push(['m', `speed bonus +${speed} (${secs.toFixed(1)}s)`]);
+    if(combo) S.term.push(['m', `streak bonus +10 (${S.streak} in a row)`]);
+    const word = acc >= 97 ? 'Perfect!' : acc >= 85 ? 'Great' : acc >= 70 ? 'Close' : 'Bug!';
+    popup(word, `+${Math.round(acc + speed + combo)}`, !ok);
+    if(acc >= 97){ confetti(140); beep(880); setTimeout(() => beep(1175), 90); setTimeout(() => beep(1568), 180); }
+    else if(ok){ beep(880); setTimeout(() => beep(1320), 110); }
+    else { beep(196, .25, 'square', .05); shake(); }
+    render(); return;
+  }
+  if(a === 'next'){
+    if(S.lvl < 4){ S.lvl++; setupLevel(); render(); }
+    else startQuiz();
+    return;
+  }
+  if(a === 'qnext'){
+    if(S.quiz.i < 4){ S.quiz.i++; showQ(); return; }
+    S.phase = 'end';
+    const t = total();
+    S.term.push(['p', '$ git commit -m "fix: respect the flag"'], ['ok', `[main 1971] ${t} points, rank: ${rank()}`]);
+    if(S.away) S.term.push([S.away >= AWAY_FLAG ? 'bad' : 'm', `fair play: left the tab ${S.away}x, -${S.penalty} points${S.away >= AWAY_FLAG ? ', run flagged for review' : ''}`]);
+    S.term.push(['m', '55 years of Victory. Happy Victory Day!']);
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .5, 'sine', .07), i*110));
+    render();
+    if(docOK) openDoc(false); else celebrate();
+    submitScore();
+    return;
+  }
+  if(a === 'doc'){ openDoc(true); return; }
+  if(a === 'copy'){
+    const txt = `I scored ${total()} points (${rank()}) on Know Your Flag by JUKTI, Club of CSE, IUB. Can you draw the flag of Bangladesh to spec? Happy Victory Day! www.juktiverse.com`;
+    const btn = $('copyBtn');
+    navigator.clipboard.writeText(txt).then(() => { btn.textContent = 'Copied'; }, () => { btn.textContent = 'Copy failed'; });
+    return;
+  }
+  if(a === 'badge') openBadge();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if(b && !b.disabled) return act(b.dataset.a);
+  const o = e.target.closest('[data-opt]'); if(o && S.phase === 'quiz') return answer(+o.dataset.opt);
+  const g = e.target.closest('[data-g]'), r = e.target.closest('[data-r]');
+  if(g){ S.st.g = g.dataset.g; beep(520, .06); render(); }
+  if(r){ S.st.rc = r.dataset.r; beep(620, .06); render(); }
+});
+
+// ---------- dragging ----------
+let drag = null;
+function pt(e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+svg.addEventListener('pointerdown', e => {
+  const t = e.target.closest('[data-drag]');
+  if(!t || S.phase !== 'play' || S.revealed) return;
+  drag = {kind: t.dataset.drag, p0: pt(e), s0: {...S.st}};
+  svg.setPointerCapture(e.pointerId); board.classList.add('dragging'); e.preventDefault();
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const p = pt(e), dx = p.x - drag.p0.x, dy = p.y - drag.p0.y, s0 = drag.s0, st = S.st;
+  if(drag.kind === 'edge') st.w = clamp(s0.w + dx, 560, 870);
+  if(drag.kind === 'move'){ st.cx = clamp(s0.cx + dx, st.r*.3, st.w - st.r*.3); st.cy = clamp(s0.cy + dy, st.r*.3, H - st.r*.3); }
+  if(drag.kind === 'size') st.r = clamp(Math.hypot(p.x - X0 - st.cx, p.y - Y0 - st.cy), 30, 250);
+  render();
+});
+const stop = () => { if(!drag) return; drag = null; board.classList.remove('dragging'); render(); };
+svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
+window.addEventListener('keydown', e => {
+  if(e.target.closest && e.target.closest('input')){
+    if(e.key === 'Enter' && e.target.dataset.t){ e.preventDefault(); typed(e.target, true); act('commit'); }
+    return;
+  }
+  if(S.phase === 'quiz' && !S.quiz.answered && /^[1-4]$/.test(e.key)){ answer(+e.key - 1); return; }
+  if(S.phase !== 'play' || S.revealed) return;
+  const id = LV[S.lvl].id, st = S.st, k = e.key, step = e.shiftKey ? 1 : 4;
+  const dx = k === 'ArrowRight' ? step : k === 'ArrowLeft' ? -step : 0, dy = k === 'ArrowDown' ? step : k === 'ArrowUp' ? -step : 0;
+  if(!dx && !dy && k !== '+' && k !== '-' && k !== '=') return;
+  if(id === 'ratio') st.w = clamp(st.w + dx, 560, 870);
+  if(id === 'pos' || id === 'all'){ st.cx = clamp(st.cx + dx, 0, st.w); st.cy = clamp(st.cy + dy, 0, H); }
+  if(id === 'size') st.r = clamp(st.r + dx - dy, 30, 250);
+  if(id === 'all' && (k === '+' || k === '=')) st.r = clamp(st.r + step, 30, 250);
+  if(id === 'all' && k === '-') st.r = clamp(st.r - step, 30, 250);
+  e.preventDefault(); render();
+});
+
+// ---------- fair play: leaving the tab, copying questions ----------
+// Can't see a second phone, but it can see this tab losing focus (switching to an AI chat, a search, another app).
+let awayAt = 0;
+const guarded = () => S && ((S.phase === 'play' && !S.revealed) || (S.phase === 'quiz' && !S.quiz.answered));
+function goneAway(){ if(guarded() && !awayAt) awayAt = performance.now(); }
+function cameBack(){
+  if(!awayAt) return;
+  const ms = performance.now() - awayAt; awayAt = 0;
+  if(ms < AWAY_GRACE || !S || (S.phase !== 'play' && S.phase !== 'quiz')) return;
+  S.away++; S.awayMs += ms;
+  let cost = '';
+  if(S.phase === 'quiz'){ if(!S.quiz.answered) answer(-1, true); cost = 'question forfeited'; }
+  else { S.penalty += AWAY_PEN; cost = `-${AWAY_PEN} points`; }
+  S.term.push(['bad', `WARN  left the game for ${(ms/1000).toFixed(1)}s, ${cost}`]);
+  if(S.away === AWAY_FLAG) S.term.push(['bad', 'WARN  run flagged for review by JUKTI']);
+  popup('You left the tab', cost, true); shake(); beep(196, .3, 'square', .05);
+  render();
+}
+document.addEventListener('visibilitychange', () => document.hidden ? goneAway() : cameBack());
+window.addEventListener('blur', goneAway);
+window.addEventListener('focus', cameBack);
+['copy', 'cut', 'contextmenu', 'dragstart'].forEach(ev => document.addEventListener(ev, e => {
+  if(guarded() && !(e.target.closest && e.target.closest('input'))) e.preventDefault();
+}));
+
+// ---------- waving flag on the end screen ----------
+const cv = $('wave'), cx2 = cv.getContext('2d'), src = document.createElement('canvas');
+src.width = 700; src.height = 420;
+{ const c = src.getContext('2d'); c.fillStyle = GOOD.g; c.fillRect(0, 0, 700, 420); c.fillStyle = GOOD.r; c.beginPath(); c.arc(315, 210, 140, 0, Math.PI*2); c.fill(); }
+function waveFrame(time){
+  if(S && S.phase === 'end'){
+    const t = still ? 0 : time/1000, A = still ? 0 : 20;
+    cx2.clearRect(0, 0, cv.width, cv.height);
+    cx2.fillStyle = '#cfcfcf'; cx2.fillRect(50, 40, 12, 520); cx2.fillStyle = '#f57c48'; cx2.beginPath(); cx2.arc(56, 36, 13, 0, 7); cx2.fill();
+    for(let x = 0; x < 700; x += 4){
+      const k = x/700, ph = k*2*Math.PI*1.4 - t*3, off = A*Math.sin(ph)*k;
+      cx2.drawImage(src, x, 0, 4, 420, 62 + x, 70 + off, 4.6, 420);
+      const sh = Math.cos(ph)*k*.18;
+      cx2.fillStyle = sh > 0 ? `rgba(255,255,255,${sh*.5})` : `rgba(0,0,0,${-sh})`;
+      cx2.fillRect(62 + x, 70 + off, 4.6, 420);
+    }
+  }
+  requestAnimationFrame(waveFrame);
+}
+requestAnimationFrame(waveFrame);
+
+// ---------- boot ----------
+function start(data){
+  S = (data && data.phase) ? data : fresh();
+  S.away = S.away || 0; S.awayMs = S.awayMs || 0; S.penalty = S.penalty || 0;
+  if(S.phase === 'play') setupLevel();
+  if(S.phase === 'quiz'){ S.phase = 'play'; S.lvl = 4; setupLevel(); }
+  if(!S.term.length) S.term = [['p', 'jukti@cse:~$ ./know-your-flag'], ['m', 'Victory Day edition. 16 December.'], ['bad', 'ERR  4 bugs found in flag.js']];
+  render();
+}
+whoami(); loadBoard();
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

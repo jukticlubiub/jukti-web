@@ -5,6 +5,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useHasWebGL } from "@/components/ui/useHasWebGL";
 import { useIdle } from "@/components/ui/useIdle";
+import { useFlagEvent } from "@/components/providers/FlagEvent";
+import { FLAG_GAME_PATH } from "@/lib/know-your-flag";
 import { createBrain, type JuroBrain, type JuroMode } from "./brain";
 import { peekDistance } from "./peek";
 
@@ -22,8 +24,13 @@ const FOCUS: Partial<Record<JuroMode, string>> = {
   community: 'section[aria-labelledby="community-title"] a[href="/join"]',
 };
 
+const GREETING = "Hi, I'm Juro!";
 const INVITE = "Join us!";
 const INVITE_MS = 3000;
+/** How far right the flag he holds reaches, from the left of his box, × its width. */
+const FLAG_REACH = 1.1;
+/** During the Victory Day event he says this all the while he's at the top of the page, and clicking him opens the game. */
+const FLAG_INVITE = "Do you know your flag? Play now!";
 /** The shortest stretch of scrolling a handoff between two spots takes, × the screen height. */
 const MIN_HANDOFF = 0.35;
 /** How far he may travel, on average, per pixel scrolled while gliding between spots. */
@@ -369,13 +376,21 @@ function JuroOnPage() {
   const reduceMotion = useReducedMotion() ?? false;
   const [bubble, setBubble] = useState<string | null>(null);
   const [away, setAway] = useState(false);
+  const [atHero, setAtHero] = useState(true);
+  const [greeted, setGreeted] = useState(false);
+  const flagEvent = useFlagEvent();
   const goneRef = useRef(false);
   const [bubbleSide, setBubbleSide] = useState<"top" | "left">("top");
 
   useEffect(() => {
     brain.current.reducedMotion = reduceMotion;
-    brain.current.say = setBubble;
-  }, [reduceMotion]);
+    brain.current.greeting = flagEvent ? FLAG_INVITE : GREETING;
+    brain.current.say = (message) => {
+      setBubble(message);
+      setGreeted(true);
+    };
+  }, [reduceMotion, flagEvent]);
+  const saying = bubble ?? (flagEvent && atHero && !away && (greeted || reduceMotion) ? FLAG_INVITE : null);
 
   // Layout changes with the window size: measure the header and standing sizes again.
   useEffect(() => {
@@ -569,6 +584,7 @@ function JuroOnPage() {
       // Leaving the community section takes its invitation with it (a wave's greeting stays).
       if (b.mode === "community") setBubble((shown) => (shown === INVITE ? null : shown));
       b.mode = mode;
+      setAtHero(mode === "hero");
       window.clearTimeout(inviteTimer.current);
       if (mode === "community") {
         setBubble(INVITE);
@@ -599,6 +615,8 @@ function JuroOnPage() {
       setBubbleSide(side);
     }
 
+    b.flagOverHead = shown.x + shown.w * FLAG_REACH > vw;
+
     const scale = shown.w / r.canvasW;
     el.style.transform = `translate3d(${shown.x.toFixed(1)}px, ${shown.y.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
     el.style.setProperty("--juro-s", scale.toFixed(4));
@@ -625,7 +643,7 @@ function JuroOnPage() {
       {/* Click target: only his body, not the transparent margin around him. */}
       <button
         type="button"
-        aria-label="Juro, the JUKTI mascot. Click to wave hello."
+        aria-label={flagEvent ? "Juro, the JUKTI mascot. Click to play Know Your Flag." : "Juro, the JUKTI mascot. Click to wave hello."}
         tabIndex={away ? -1 : undefined}
         aria-hidden={away || undefined}
         onPointerEnter={() => {
@@ -641,16 +659,20 @@ function JuroOnPage() {
           brain.current.hovered = false;
         }}
         onClick={() => {
-          brain.current.waveRequest = { id: performance.now(), message: "Hi, I'm Juro!" };
+          if (flagEvent) {
+            window.location.assign(FLAG_GAME_PATH);
+            return;
+          }
+          brain.current.waveRequest = { id: performance.now(), message: GREETING };
         }}
         className={`absolute inset-x-[24%] top-[20%] bottom-[20%] rounded-[40%] ${away ? "pointer-events-none" : "pointer-events-auto"}`}
       />
 
       {/* Speech bubble, counter-scaled so the text stays readable when Juro is shrunk to fit. */}
       <AnimatePresence>
-        {bubble && (
+        {saying && (
           <motion.p
-            key={bubble}
+            key={saying}
             role="status"
             initial={{ opacity: 0, y: 8, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -659,10 +681,16 @@ function JuroOnPage() {
             className={`glass absolute rounded-2xl px-3.5 py-2 text-sm font-medium whitespace-nowrap text-fg shadow-[0_8px_30px_-10px_rgb(245_124_72/0.6)] [scale:calc(1/var(--juro-s,1))] ${
               bubbleSide === "left"
                 ? "top-[20%] right-[76%] origin-top-right rounded-tr-sm"
-                : "right-[18%] bottom-[92%] origin-bottom-right rounded-br-sm"
+                : `right-[18%] origin-bottom-right rounded-br-sm ${flagEvent ? "bottom-full" : "bottom-[92%]"}`
             }`}
           >
-            {bubble}
+            {saying === FLAG_INVITE ? (
+              <a href={FLAG_GAME_PATH} className="pointer-events-auto">
+                {saying}
+              </a>
+            ) : (
+              saying
+            )}
           </motion.p>
         )}
       </AnimatePresence>

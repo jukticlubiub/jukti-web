@@ -28,6 +28,8 @@ export type JuroBrain = {
    */
   resolution: number;
   hovered: boolean;
+  /** No room on screen beside him for the flag he holds: it flies over his head instead. */
+  flagOverHead: boolean;
   /** What he says when he pops up and waves hello. */
   greeting: string;
   /** Bump the id to make Juro wave, with what his speech bubble says. */
@@ -48,6 +50,7 @@ export function createBrain(): JuroBrain {
     enterId: 0,
     resolution: 1,
     hovered: false,
+    flagOverHead: false,
     greeting: "Hi, I'm Juro!",
     waveRequest: { id: 0, message: "" },
     reducedMotion: false,

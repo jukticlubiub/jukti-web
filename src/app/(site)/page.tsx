@@ -3,6 +3,8 @@ import { Hero } from "@/components/hero/Hero";
 import { History } from "@/components/sections/History";
 import { Juro } from "@/components/juro/Juro";
 import { JoinCommunity } from "@/components/sections/JoinCommunity";
+import { KnowYourFlag } from "@/components/sections/KnowYourFlag";
+import { DuringFlagEvent } from "@/components/providers/FlagEvent";
 import { getSocials, getTeam } from "@/lib/content/queries";
 import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -30,6 +32,9 @@ export default async function HomePage() {
       />
       <Hero />
       <History />
+      <DuringFlagEvent>
+        <KnowYourFlag />
+      </DuringFlagEvent>
       <JoinCommunity members={members.filter((m) => m.kind === "executive")} />
       <Juro />
     </>

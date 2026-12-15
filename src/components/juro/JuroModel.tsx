@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { JuroBrain } from "./brain";
+import { JuroFlag } from "./JuroFlag";
 
 /*
  * Juro, built from the character sheet. Units: the head is 1.0 wide; every other
@@ -21,6 +22,9 @@ const UPPER_ARM = { r: 0.095, len: 0.14 };
 const FOREARM = { r: 0.088, len: 0.12 };
 const ELBOW_Y = -(UPPER_ARM.len + UPPER_ARM.r * 2);
 const EYE = { r: 0.05, len: 0.11, x: 0.193, y: -0.036 };
+
+/** Holding the flag up beside his head: shoulder and elbow angles (radians) of the arm on the viewer's right. */
+const HOLD = { shoulder: 0.55, elbow: 2.2 };
 
 // Timeline (seconds after the canvas starts).
 const ENTER_DELAY = 0.5;
@@ -39,6 +43,7 @@ type Rig = {
   armR: THREE.Group | null;
   elbowL: THREE.Group | null;
   elbowR: THREE.Group | null;
+  flag: THREE.Group | null; // only while he holds one
 };
 
 type AnimState = {
@@ -193,6 +198,13 @@ function animate(
   armR.rotation.z = lerp(restR + (pointL > 0 ? bounce : 0), aim, pointR);
   armR.rotation.x = lean * 0.45;
   elbowR.rotation.z = 0.08 + pointR * 0.15;
+  if (rig.flag) {
+    // With the flag, that arm holds it up (or points with it), and the pole stays upright.
+    armR.rotation.z = lerp(HOLD.shoulder + sway * 0.6, aim, pointR);
+    armR.rotation.x = 0;
+    elbowR.rotation.z = lerp(HOLD.elbow, 0.15, pointR);
+    rig.flag.rotation.z = -(armR.rotation.z + elbowR.rotation.z) - 0.06 + sway * 0.5;
+  }
 
   // Head turns mostly toward his focus (if any); the eyes always follow the cursor.
   const focusWeight = focus ? 0.65 : 0;
@@ -219,11 +231,13 @@ function animate(
   eyeR.scale.set(sx, sy, 1);
 }
 
-function Arm({ side, armRef, elbowRef, materials }: {
+function Arm({ side, armRef, elbowRef, materials, children }: {
   side: -1 | 1;
   armRef: React.RefObject<THREE.Group | null>;
   elbowRef: React.RefObject<THREE.Group | null>;
   materials: ReturnType<typeof useJuroMaterials>;
+  /** What he holds in this hand. */
+  children?: React.ReactNode;
 }) {
   const upperMid = -(UPPER_ARM.len / 2 + UPPER_ARM.r);
   const foreMid = -(FOREARM.len / 2 + FOREARM.r);
@@ -259,6 +273,7 @@ function Arm({ side, armRef, elbowRef, materials }: {
               <capsuleGeometry args={[0.024, 0.07, 4, 10]} />
             </mesh>
           ))}
+          {children}
         </group>
       </group>
     </group>
@@ -283,7 +298,7 @@ function useJuroMaterials() {
 /** The camera looks at the origin, so shift Juro down to put his middle there. */
 const FRAME_OFFSET: [number, number, number] = [0, -0.52, 0];
 
-export function JuroModel({ brain }: { brain: React.RefObject<JuroBrain> }) {
+export function JuroModel({ brain, holdsFlag = false, still = false }: { brain: React.RefObject<JuroBrain>; holdsFlag?: boolean; still?: boolean }) {
   const materials = useJuroMaterials();
   const shapes = useMemo(() => ({ rim: roundedRect(0.8, 0.755, 0.12), screen: roundedRect(0.76, 0.715, 0.1) }), []);
   const root = useRef<THREE.Group>(null);
@@ -296,6 +311,7 @@ export function JuroModel({ brain }: { brain: React.RefObject<JuroBrain> }) {
   const armR = useRef<THREE.Group>(null);
   const elbowL = useRef<THREE.Group>(null);
   const elbowR = useRef<THREE.Group>(null);
+  const flag = useRef<THREE.Group>(null);
   const anim = useRef<AnimState>({
     enterStart: ENTER_DELAY,
     seenEnterId: 0,
@@ -336,6 +352,7 @@ export function JuroModel({ brain }: { brain: React.RefObject<JuroBrain> }) {
       armR: armR.current,
       elbowL: elbowL.current,
       elbowR: elbowR.current,
+      flag: flag.current,
     };
     animate(
       rig,
@@ -412,7 +429,13 @@ export function JuroModel({ brain }: { brain: React.RefObject<JuroBrain> }) {
           </group>
 
           <Arm side={-1} armRef={armL} elbowRef={elbowL} materials={materials} />
-          <Arm side={1} armRef={armR} elbowRef={elbowR} materials={materials} />
+          <Arm side={1} armRef={armR} elbowRef={elbowR} materials={materials}>
+            {holdsFlag && (
+              <group ref={flag} position={[0, -0.05, 0.05]}>
+                <JuroFlag brain={brain} still={still} />
+              </group>
+            )}
+          </Arm>
         </group>
       </group>
     </group>
