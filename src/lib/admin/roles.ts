@@ -97,6 +97,7 @@ export const adminNav: NavGroup[] = [
     items: [
       { area: "memorial", label: "Memorial page", href: "/admin/memorial" },
       { area: "settings", label: "Settings", href: "/admin/settings" },
+      { area: "settings", label: "Game player names", href: "/admin/flag-players" },
       { area: "users", label: "People & roles", href: "/admin/users" },
       { area: "activity", label: "Activity log", href: "/admin/activity" },
     ],

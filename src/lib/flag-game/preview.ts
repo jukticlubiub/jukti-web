@@ -1,5 +1,5 @@
 import "server-only";
-import type { FinishedRun, FlagPlayer, FlagScoreboard, StartResult } from "./scores";
+import type { FinishedRun, FlagPlayer, FlagScoreboard, ListedPlayer, StartResult } from "./scores";
 
 /**
  * Development without the game's database: the same rules, roughly, in memory (gone on restart).
@@ -21,6 +21,9 @@ export function previewScoreboard(): FlagScoreboard {
   const ranked = rows.filter((r) => r.total !== null).sort((a, b) => b.total! - a.total! || a.seconds - b.seconds);
   return { players: ranked.length, top: ranked.slice(0, 50).map((r, i) => ({ rank: i + 1, key: r.run, name: r.name, total: r.total!, seconds: r.seconds })) };
 }
+
+export const previewPlayers = (): ListedPlayer[] =>
+  rows.map((r) => ({ id: r.run, name: r.name, total: r.total, startedAt: new Date(r.startedAt).toISOString(), hidden: false })).sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
 
 export function previewPlayer(device: string | null): FlagPlayer {
   const row = rows.find((r) => r.device === device);

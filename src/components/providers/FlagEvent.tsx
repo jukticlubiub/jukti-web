@@ -20,10 +20,13 @@ function atEventEnd(onEnd: () => void) {
   return () => window.clearTimeout(timer);
 }
 
-/** Whether the Know Your Flag event is on. Turns false the moment it ends, also on a page left open. */
+/**
+ * Whether the Know Your Flag event is on. Turns false the moment it ends, also on a page left open.
+ * If an admin turns it off early, open pages follow on their next load.
+ */
 export function useFlagEvent() {
   const liveAtRender = useContext(LiveAtRender);
-  return useSyncExternalStore(atEventEnd, () => flagEventTimeLeft() > 0, () => liveAtRender);
+  return useSyncExternalStore(atEventEnd, () => liveAtRender && flagEventTimeLeft() > 0, () => liveAtRender);
 }
 
 /** Shows its children only while the event is on. */

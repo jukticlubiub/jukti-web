@@ -7,9 +7,12 @@
  * - the greeting, the background song and its mute button (components/victory-day)
  * - the game itself (/know-your-flag then leads to the homepage)
  *
- * To end it early or run it longer, change the time and deploy.
+ * To end it early, use Admin > Settings (see flag-game/switch.ts). To run it longer, change the time and deploy.
  */
 export const FLAG_EVENT_ENDS = "2026-12-17T00:00:00+06:00"; // the end of 16 December, Dhaka time
+
+/** The site_settings row that can turn the event off before then. */
+export const FLAG_EVENT_SETTING = "event.know_your_flag";
 
 export const FLAG_GAME_PATH = "/know-your-flag";
 

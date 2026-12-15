@@ -1,8 +1,9 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { DEVELOPERS_TAG, SETTINGS_TAG, STORY_TAG, TEAM_TAG } from "@/lib/content/queries";
+import { FLAG_EVENT_SETTING } from "@/lib/know-your-flag";
 import { parseLinks } from "@/lib/profile-links";
 import { keepImageOr } from "../remote-image";
 import { type ActionState, explainDbError, failed, fieldErrors, ok, optional, slugify, str } from "../form";
@@ -292,3 +293,14 @@ export async function saveMemorial(previous: ActionState, fd: FormData): Promise
   return ok(previous, "Memorial page saved.");
 }
 
+/** Take the Victory Day event off the site, or put it back (Admin > Settings). */
+export async function setFlagEvent(previous: ActionState, fd: FormData): Promise<ActionState> {
+  const g = await guard("settings");
+  if (!g.ok) return g.state;
+  const on = str(fd, "on") === "true";
+  const { error } = await g.db.from("site_settings").upsert({ key: FLAG_EVENT_SETTING, value: { on } });
+  if (error) return failed(explainDbError(error.message));
+  updateTag(SETTINGS_TAG);
+  refresh();
+  return ok(previous, on ? "The event is back on." : "The site is back to normal.");
+}

@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { ensureDevice, getDevice, getOrigin } from "./device";
-import { finishPreview, previewPlayer, previewScoreboard, startPreview } from "./preview";
+import { finishPreview, previewPlayer, previewPlayers, previewScoreboard, startPreview } from "./preview";
 
 /**
  * Players and the scoreboard of Know Your Flag (see lib/know-your-flag.ts). Players only pick a
@@ -41,13 +41,19 @@ export type FinishedRun = z.infer<typeof finishedRun>;
 
 export class FlagGameUnavailable extends Error {}
 
-async function call<T>(name: string, args?: Record<string, unknown>): Promise<T> {
+function db() {
   if (!env) throw new FlagGameUnavailable("not set up");
-  const { data, error } = await createClient(env.url, env.key, { auth: { persistSession: false, autoRefreshToken: false } }).rpc(name, args);
-  if (error) {
-    console.error("Know Your Flag:", error.message);
-    throw new FlagGameUnavailable(error.message);
-  }
+  return createClient(env.url, env.key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+function unavailable(error: { message: string }) {
+  console.error("Know Your Flag:", error.message);
+  return new FlagGameUnavailable(error.message);
+}
+
+async function call<T>(name: string, args?: Record<string, unknown>): Promise<T> {
+  const { data, error } = await db().rpc(name, args);
+  if (error) throw unavailable(error);
   return data as T;
 }
 
@@ -86,4 +92,37 @@ export async function finishRun(run: FinishedRun): Promise<FlagPlayer | null> {
 
 export async function getScoreboard(): Promise<FlagScoreboard> {
   return preview ? previewScoreboard() : call("flag_scoreboard");
+}
+
+/* ---------- For the admin panel ---------- */
+
+export type ListedPlayer = { id: string; name: string; total: number | null; startedAt: string; hidden: boolean };
+
+/** Supabase returns at most this many rows at once. */
+const PAGE = 1000;
+
+/** Everyone who has played, best score first, then those who haven't finished. */
+export async function listPlayers(): Promise<ListedPlayer[]> {
+  if (preview) return previewPlayers();
+  const players: ListedPlayer[] = [];
+  for (;;) {
+    const { data, error } = await db()
+      .from("flag_players")
+      .select("id, name, total, startedAt:started_at, hidden")
+      .order("total", { ascending: false, nullsFirst: false })
+      .order("started_at")
+      .order("id")
+      .range(players.length, players.length + PAGE - 1);
+    if (error) throw unavailable(error);
+    players.push(...(data as ListedPlayer[]));
+    if (data.length < PAGE) return players;
+  }
+}
+
+/** Gives a player another name. Names are unique, whatever their capitals. */
+export async function renamePlayer(id: string, name: string): Promise<"ok" | "taken" | "missing"> {
+  const { data, error } = await db().from("flag_players").update({ name }).eq("id", id).select("id");
+  if (error?.code === "23505") return "taken";
+  if (error) throw unavailable(error);
+  return data.length > 0 ? "ok" : "missing";
 }
