@@ -70,7 +70,12 @@ h1{margin:0;font-size:clamp(26px,4.6vw,50px);line-height:1.1}
 .board.omode svg{display:none}
 .board.omode .over{position:relative;min-height:inherit}
 /* Three screens: name (pick a username), game, board (the leaderboard). See view() below. */
-body:not([data-view=name]) .v-name,body:not([data-view=game]) .v-game,body:not([data-view=board]) .v-board{display:none!important}
+body:not([data-view=name]) .v-name,body:not([data-view=game]) .v-game,body:not([data-view=film]) .v-film,body:not([data-view=board]) .v-board{display:none!important}
+.film{width:min(100%,max(300px,calc((100vh - 300px)*16/9)));margin:0 auto}
+.film h2{margin:0 0 14px;outline:0}
+.film video{width:100%;aspect-ratio:16/9;display:block;border-radius:16px;border:1px solid var(--edge);background:#000}
+.film .ctl{justify-content:space-between;align-items:center;padding:16px 0 0}
+.film .ctl p{margin:0}
 .enter{max-width:560px;margin:8px auto 56px;padding:clamp(20px,4vw,36px)}
 .enter canvas{display:block;margin:0 auto 18px;image-rendering:pixelated}
 .enter h2{margin:0 0 8px;text-align:center}
@@ -264,6 +269,14 @@ footer small{display:block;color:var(--mute);font-size:14px}
     </div>
   </div>
 
+  <section class="film v-film" aria-labelledby="filmTitle">
+    <h2 id="filmTitle" tabindex="-1">The story of our flag</h2>
+    <video id="film" src="assets/flag-story-bn.mp4" poster="assets/flag-story-bn.jpg" controls playsinline preload="none"></video>
+    <div class="ctl">
+      <p>Your score comes right after this.</p>
+      <button class="go" data-a="score">Skip to my score</button>
+    </div>
+  </section>
   <section class="v-board" aria-labelledby="scoreboard">
     <div class="card result" id="end" hidden>
       <p id="result" role="status"></p>
@@ -547,13 +560,14 @@ const mayPlay = () => !!player && (player.status === 'new' || player.status === 
 // Which screen is up: the username first, then the game, then the leaderboard. Anyone can also open
 // the leaderboard without playing (/know-your-flag#scoreboard); someone who has played lands there.
 let wantBoard = location.hash === '#scoreboard';
-const view = () => S.phase === 'end' ? 'board' : S.phase !== 'intro' ? 'game' : wantBoard || (player && !mayPlay()) ? 'board' : 'name';
+const view = () => S.phase === 'end' ? 'board' : S.phase === 'film' ? 'film' : S.phase !== 'intro' ? 'game' : wantBoard || (player && !mayPlay()) ? 'board' : 'name';
 function showView(){
   const v = view(), was = document.body.dataset.view;
   if(v === was) return;
   document.body.dataset.view = v;
   history.replaceState(null, '', location.pathname + (v === 'board' ? '#scoreboard' : ''));
   scrollTo(0, 0);
+  if(v === 'film') $('filmTitle').focus({preventScroll: true});
   if(v === 'board'){ stageReset(); loadBoard(); $('scoreboard').focus({preventScroll: true}); }
 }
 function renderName(){
@@ -583,7 +597,7 @@ function renderEnd(){
   $('endctl').innerHTML = `${failed ? '<button class="go" data-a="retry">Retry saving</button>' : ''}<button class="${failed ? '' : 'go'}" data-a="share">Share my result</button>`;
 }
 function renderPills(){
-  $('pills').hidden = S.phase === 'intro';
+  $('pills').hidden = S.phase === 'intro' || S.phase === 'film';
   const names = [...LV.map(l => l.name), '1971'];
   $('pills').innerHTML = names.map((n, i) => {
     const sc = i < 5 ? S.scores[i] : (S.quiz && S.quiz.i >= 4 && S.quiz.answered ? S.quiz.pts : null);
@@ -668,7 +682,7 @@ $('tfields').addEventListener('change', e => { const i = e.target.closest('input
 function render(){
   showView();
   if(S.phase === 'intro') renderName();
-  else if(S.phase !== 'end'){ draw(); renderSide(); }
+  else if(S.phase !== 'end' && S.phase !== 'film'){ draw(); renderSide(); }
   renderEnd(); renderPills();
 }
 
@@ -725,6 +739,7 @@ setInterval(() => {
 // ---------- quiz ----------
 function startQuiz(){
   S.phase = 'quiz';
+  film.preload = 'auto'; // ready for when the last question is answered
   S.quiz = {set: shuffle(QUIZ.map((_, i) => i)).slice(0, 5), i: 0, pts: 0, answered: false, opts: [], t0: 0};
   S.term.push(['p', '$ node quiz.js --round 1971']);
   showQ();
@@ -780,6 +795,32 @@ document.addEventListener('visibilitychange', () => {
   if(document.hidden){ musicHeld = !music.paused; music.pause(); }
   else if(musicHeld && musicOn){ musicHeld = false; music.play().catch(() => {}); }
 });
+
+// ---------- the story of the flag: a short film between the last question and the score ----------
+const film = $('film');
+let filmOK = true;
+function playFilm(){
+  render();
+  film.muted = !musicOn;
+  try { film.currentTime = 0; const p = film.play(); if(p) p.catch(() => {}); } catch(e) {}
+}
+/** The film is over, skipped or won't play: on to the score. */
+function showScore(){
+  if(!S || S.phase === 'end' || S.phase === 'intro') return;
+  film.pause();
+  if(document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if(film.webkitDisplayingFullscreen) film.webkitExitFullscreen();
+  S.phase = 'end';
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .5, 'sine', .07), i*110));
+  render();
+  musicIn();
+  // Others may have finished during the film: show the place they hold now.
+  if(S.save === 'saved') api('player').then(r => { if(r.ok && r.data.player && r.data.player.status === 'finished'){ player = r.data.player; renderEnd(); renderBoard(); } });
+}
+const filmDone = () => { if(S && S.phase === 'film') showScore(); };
+film.addEventListener('ended', filmDone);
+film.addEventListener('error', () => { filmOK = false; filmDone(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !document.fullscreenElement) filmDone(); });
 
 // ---------- the picture to share: story size, 1080 x 1920 ----------
 const BW = 1080, BH = 1920;
@@ -1029,14 +1070,13 @@ function act(a){
   }
   if(a === 'qnext'){
     if(S.quiz.i < 4){ S.quiz.i++; showQ(); return; }
-    S.phase = 'end';
-    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .5, 'sine', .07), i*110));
     scores = null;
-    submitScore();
-    render();
-    musicIn();
+    S.phase = filmOK ? 'film' : 'quiz';
+    submitScore(); // at once, so leaving during the film loses nothing
+    if(filmOK) playFilm(); else showScore();
     return;
   }
+  if(a === 'score'){ showScore(); return; }
   if(a === 'share') openShare();
 }
 document.addEventListener('click', e => {
