@@ -229,3 +229,17 @@ export const ScholarIcon = (p: IconProps) => (
     <path d="M6.5 11.6v4.2c1.4 1.3 3.4 2 5.5 2s4.1-.7 5.5-2v-4.2M21.5 9.5v5" />
   </Icon>
 );
+
+export const SoundOnIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
+    <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />
+  </Icon>
+);
+
+export const SoundOffIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
+    <path d="m16 9.5 5 5M21 9.5l-5 5" />
+  </Icon>
+);

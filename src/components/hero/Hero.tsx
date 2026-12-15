@@ -117,9 +117,12 @@ export function Hero() {
           <div className="mt-[clamp(1.25rem,2.1cqw,2.5rem)] flex animate-[hero-fade-up_0.9s_var(--ease-reveal)_0.7s_both] motion-reduce:animate-none">
             {flagEvent ? (
               // Takes the button's place during the Victory Day event. A plain link: the game is a static page.
-              <a href={FLAG_GAME_PATH} className={`btn-pill btn-primary ${BUTTON_SIZE}`}>
-                Know your flag
-              </a>
+              <div className="flex flex-col items-center gap-[0.6em] text-[clamp(1rem,1.4cqw,1.6rem)]">
+                <p className="leading-tight font-medium text-fg">Play the game</p>
+                <a href={FLAG_GAME_PATH} className={`btn-pill btn-flag ${BUTTON_SIZE}`}>
+                  Know your flag
+                </a>
+              </div>
             ) : (
               <PillButton href="/contact" className={BUTTON_SIZE}>
                 Contact us

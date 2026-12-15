@@ -152,6 +152,20 @@
     color: #fff;
     box-shadow: 0 0 0 0 rgb(245 124 72 / 0);
   }
+  /* Temporary, for the Victory Day game: the flag's green with its red disc and a red edge; red on hover. */
+  .btn-flag {
+    background-color: #006a4e;
+    border: 2px solid #f42a41;
+    color: #fff;
+  }
+  .btn-flag::before {
+    content: "";
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 50%;
+    background-color: #f42a41;
+    transition: background-color 180ms var(--ease-ui);
+  }
   /* "Show all" / "Show more" under a long list: outlined in flare with a soft glow, so it isn't missed. */
   .btn-more {
     background-color: rgb(200 74 26 / 0.14);
@@ -178,6 +192,14 @@
       box-shadow:
         0 0 0 1px rgb(245 124 72 / 0.7),
         0 10px 36px -8px rgb(245 124 72 / 0.65);
+    }
+    .btn-flag:hover {
+      background-color: #c81e34;
+      border-color: #006a4e;
+      box-shadow: 0 10px 36px -8px rgb(244 42 65 / 0.6);
+    }
+    .btn-flag:hover::before {
+      background-color: #006a4e;
     }
     .btn-more:hover {
       background-color: var(--color-lava);

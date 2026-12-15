@@ -756,8 +756,9 @@ function answer(k, left){
 
 // ---------- music on the leaderboard: Dhono Dhanno Pushpo Bhora (instrumental), fades in ----------
 const music = new Audio('assets/victory-music.mp3');
-music.preload = 'auto';
-let fadeT = null, musicOn = true;
+music.preload = 'none'; music.loop = true;
+const MUSIC_LEVEL = .5; // leaves room for the jet and the fanfare
+let fadeT = null, musicOn = true, musicHeld = false;
 try { musicOn = localStorage.getItem('flag-sound') !== 'off'; } catch(e) {}
 function fadeTo(target, ms, done){
   clearInterval(fadeT);
@@ -770,9 +771,15 @@ function fadeTo(target, ms, done){
 }
 function musicIn(){
   if(!musicOn) return;
-  try { music.volume = 0; music.currentTime = 0; const p = music.play(); if(p) p.catch(() => {}); fadeTo(0.85, 4500); } catch(e) {}
+  try { music.volume = 0; music.currentTime = 0; const p = music.play(); if(p) p.catch(() => {}); fadeTo(MUSIC_LEVEL, 4500); } catch(e) {}
 }
 function musicOut(ms = 900){ fadeTo(0, ms, () => music.pause()); }
+
+// Quiet while the tab is hidden, and on again when it's back.
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ musicHeld = !music.paused; music.pause(); }
+  else if(musicHeld && musicOn){ musicHeld = false; music.play().catch(() => {}); }
+});
 
 // ---------- the picture to share: story size, 1080 x 1920 ----------
 const BW = 1080, BH = 1920;
@@ -992,7 +999,7 @@ function act(a){
     musicOn = !musicOn; soundLevel();
     try { localStorage.setItem('flag-sound', musicOn ? 'on' : 'off'); } catch(e) {}
     renderEnd();
-    if(musicOn){ const p = music.play(); if(p) p.catch(() => {}); fadeTo(0.85, 1500); } else musicOut(600);
+    if(musicOn){ const p = music.play(); if(p) p.catch(() => {}); fadeTo(MUSIC_LEVEL, 1500); } else musicOut(600);
     return;
   }
   if(a === 'board' || a === 'name'){ wantBoard = a === 'board'; render(); return; }

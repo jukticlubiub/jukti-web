@@ -4,6 +4,7 @@
  * - the homepage's Contact us button, which leads to the game meanwhile
  * - the homepage section about the game
  * - Juro's flag and what he says
+ * - the greeting, the background song and its mute button (components/victory-day)
  * - the game itself (/know-your-flag then leads to the homepage)
  *
  * To end it early or run it longer, change the time and deploy.
@@ -11,6 +12,9 @@
 export const FLAG_EVENT_ENDS = "2026-12-17T00:00:00+06:00"; // the end of 16 December, Dhaka time
 
 export const FLAG_GAME_PATH = "/know-your-flag";
+
+/** Dhono Dhanno Pushpo Bhora (instrumental): the site's background song, also on the game's leaderboard. */
+export const VICTORY_SONG = `${FLAG_GAME_PATH}/assets/victory-music.mp3`;
 
 const endsAt = Date.parse(FLAG_EVENT_ENDS);
 

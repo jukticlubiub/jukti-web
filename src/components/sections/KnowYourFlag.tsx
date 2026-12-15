@@ -1,5 +1,6 @@
 import { FLAG_GAME_PATH } from "@/lib/know-your-flag";
 import { Reveal } from "@/components/ui/Reveal";
+import { WavingFlag } from "./WavingFlag";
 
 /** Temporary Victory Day section linking to the game, shown while the event is on (lib/know-your-flag.ts). */
 export function KnowYourFlag() {
@@ -11,7 +12,7 @@ export function KnowYourFlag() {
     >
       <Reveal>
         <div className="glass-card mx-auto grid max-w-[80rem] items-center gap-[clamp(2rem,5vw,5rem)] p-[clamp(1.5rem,4.5vw,4.5rem)] md:grid-cols-2">
-          <BangladeshFlag />
+          <WavingFlag />
           <div>
             <p className="text-[clamp(1rem,1.2vw,1.25rem)] font-medium text-flare">
               <span lang="bn">শুভ বিজয় দিবস</span> · 16 December
@@ -25,7 +26,7 @@ export function KnowYourFlag() {
             </p>
             {/* Plain links: the game is a static page outside the Next.js app. */}
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href={FLAG_GAME_PATH} className="btn-pill btn-primary">
+              <a href={FLAG_GAME_PATH} className="btn-pill btn-flag">
                 Play the game
               </a>
               <a href={`${FLAG_GAME_PATH}#scoreboard`} className="btn-pill btn-ghost">
@@ -36,15 +37,5 @@ export function KnowYourFlag() {
         </div>
       </Reveal>
     </section>
-  );
-}
-
-/** The flag to its official spec: 10:6, circle centred at 45% of the length, radius one fifth of it. */
-function BangladeshFlag() {
-  return (
-    <svg viewBox="0 0 1000 600" role="img" aria-label="The flag of Bangladesh" className="w-full">
-      <rect width="1000" height="600" fill="#006A4E" />
-      <circle cx="450" cy="300" r="200" fill="#F42A41" />
-    </svg>
   );
 }
