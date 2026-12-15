@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <base href="/know-your-flag/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1816">
 <title>Know Your Flag</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter+Tight:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Loaded without holding up the page, which matters on slow phones. -->
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter+Tight:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* The website's look (src/app/globals.css): its fonts, colours, frosted cards, pill buttons and
    ribbed ember backdrop. The flag keeps its official green and red. */
@@ -46,8 +49,9 @@ h1{margin:0;font-size:clamp(26px,4.6vw,50px);line-height:1.1}
 .bar i:first-child{background:var(--or)}.bar i:nth-child(2){background:var(--ink)}
 .bar span{margin-left:8px;color:var(--ink)}
 .bar em{margin-left:auto;font-style:normal;white-space:nowrap}
-.board{position:relative;aspect-ratio:1000/640;touch-action:none;user-select:none;-webkit-user-select:none}
-.board svg{position:absolute;inset:0;width:100%;height:100%}
+.board{position:relative;aspect-ratio:1000/640;user-select:none;-webkit-user-select:none}
+.board svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.board.still svg{touch-action:auto}
 .board svg text{font:700 22px var(--mono);paint-order:stroke;stroke:#000;stroke-width:6px}
 .board svg text.rl{font-size:17px;stroke-width:4px}
 .board svg text.tip{font-size:24px}
@@ -71,7 +75,7 @@ h1{margin:0;font-size:clamp(26px,4.6vw,50px);line-height:1.1}
 .board.omode .over{position:relative;min-height:inherit}
 /* Three screens: name (pick a username), game, board (the leaderboard). See view() below. */
 body:not([data-view=name]) .v-name,body:not([data-view=game]) .v-game,body:not([data-view=film]) .v-film,body:not([data-view=board]) .v-board{display:none!important}
-.film{width:min(100%,max(300px,calc((100vh - 300px)*16/9)));margin:0 auto}
+.film{width:min(100%,max(300px,calc((100dvh - 300px)*16/9)));margin:0 auto}
 .film h2{margin:0 0 14px;outline:0}
 .film video{width:100%;aspect-ratio:16/9;display:block;border-radius:16px;border:1px solid var(--edge);background:#000}
 .film .ctl{justify-content:space-between;align-items:center;padding:16px 0 0}
@@ -194,6 +198,49 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:spac
 .site:hover{text-decoration:underline}
 footer small{display:block;color:var(--mute);font-size:14px}
 @media(max-width:600px){header img{height:36px}.day b{font-size:17px}.code{font-size:14px}.pill{padding:8px 9px;font-size:12px}}
+button,input,.sw{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(hover:none){button:hover{border-color:var(--edge);box-shadow:none}button.go:hover{border-color:var(--lava);box-shadow:none}}
+/* Phones, upright or sideways (SMALL in the script): the task and its button come straight after the
+   flag, so playing needs no scrolling, and what's written on the flag is big enough to read. */
+@media(max-width:600px),(max-height:500px){
+.wrap{padding-inline:12px}
+header .wrap{padding-block:8px}
+#hero{width:102px!important;height:81px!important;margin-bottom:10px!important}
+.enter{padding:16px;margin-top:0}
+.enter .hello{margin-bottom:12px}
+.head{padding-block:16px 12px}
+body[data-view=game] .head{padding-block:10px;display:block}
+body[data-view=game] h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pills{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.pill{padding:6px 0;font-size:11px;line-height:1.35;letter-spacing:-.03em;text-align:center;white-space:normal;border-radius:10px}
+.pill b{display:block;font-size:13px}
+.game{gap:10px}
+.side{gap:10px}
+.bar{padding:9px 12px}
+.v-game .bar #status,.v-game .bar .fname{display:none}
+.bar .fair{margin-left:4px}
+.clock{top:-25px;left:auto;right:12px;font-size:14px}
+.board svg text{font-size:28px}
+.board svg text.rl{font-size:28px}
+.board svg text.mt{font-size:32px}
+.board svg text.tip{font-size:40px}
+.side .card:first-child{display:flex;flex-direction:column}
+.side .ask{order:1;padding:12px 14px;color:var(--ink)}
+.side .sws{order:2;padding:0 14px 10px;gap:6px}
+.side .ctl{order:3;padding:0 14px 12px}
+.side .ctl:empty,.inquiz .side .ask,.inquiz .side .card:first-child .bar{display:none}
+.inquiz .side .ctl{padding-top:12px}
+.side .ctl button{flex:1;min-height:50px}
+.side .typein{order:4;padding:0 14px 12px}
+.side .code{order:5;padding:10px 14px 12px;border-top:1px solid var(--edge)}
+.side .sw{flex:1;height:44px}
+.side .sws p{margin-bottom:3px;font-size:13px;line-height:1.3}
+#streak:empty{display:none}
+.term{min-height:0;max-height:150px;font-size:13px}
+.board.omode{min-height:0}
+.opts button{min-height:48px}
+}
+@media(max-height:500px) and (min-width:601px){.game{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.day span{display:none}.qq{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 </head>
@@ -217,7 +264,7 @@ footer small{display:block;color:var(--mute);font-size:14px}
     <h2 id="enterTitle">Who is playing?</h2>
     <p class="hello" id="hello"></p>
     <form class="form" id="who" novalidate>
-      <label for="uname" id="unameWrap">Choose a username<input id="uname" autocomplete="nickname" maxlength="24" spellcheck="false" aria-describedby="whoMsg"></label>
+      <label for="uname" id="unameWrap">Choose a username<input id="uname" autocomplete="nickname" enterkeyhint="go" maxlength="24" spellcheck="false" aria-describedby="whoMsg"></label>
       <small id="whoMsg" role="status"></small>
       <button class="go" id="startBtn">Start the game</button>
     </form>
@@ -232,7 +279,7 @@ footer small{display:block;color:var(--mute);font-size:14px}
 
   <div class="game v-game">
     <div class="card">
-      <div class="bar"><i></i><i></i><i></i><span>preview.svg</span><span class="fair" id="fair"></span><em id="status"></em></div>
+      <div class="bar"><i></i><i></i><i></i><span class="fname">preview.svg</span><span class="fair" id="fair"></span><em id="status"></em></div>
       <div class="board" id="board">
         <svg id="svg" viewBox="0 0 1000 640" aria-label="Flag of Bangladesh game board"></svg>
         <div class="clock" id="clock"><span>time <em id="secs">0.0s</em></span><span id="streak"></span></div>
@@ -338,6 +385,8 @@ footer small{display:block;color:var(--mute);font-size:14px}
 {
 const $ = id => document.getElementById(id);
 const svg = $('svg'), board = $('board');
+// A phone: the flag is drawn about a third of its size, so what's on it is drawn bigger (see the styles).
+const SMALL = matchMedia('(max-width:600px),(max-height:500px)');
 const X0 = 110, Y0 = 80, H = 480, WOK = 800;
 const GOOD = {g:'#006A4E', r:'#F42A41'};
 const GREENS = ['#006A4E','#00A651','#008000','#2E7D32'];
@@ -481,8 +530,8 @@ function flagSVG(st, opts = {}){
     <circle cx="${X0+st.cx}" cy="${Y0+st.cy}" r="${st.r}" fill="${rc}" ${opts.move ? 'data-drag="move"' : ''}/>`;
 }
 function handle(x, y, kind){
-  return `<g data-drag="${kind}"><circle cx="${x}" cy="${y}" r="38" fill="transparent"/>
-    <circle cx="${x}" cy="${y}" r="17" fill="var(--or)" stroke="#fff" stroke-width="4"/></g>`;
+  return `<g data-drag="${kind}"><circle cx="${x}" cy="${y}" r="${SMALL.matches ? 78 : 38}" fill="transparent"/>
+    <circle cx="${x}" cy="${y}" r="${SMALL.matches ? 28 : 17}" fill="var(--or)" stroke="#fff" stroke-width="4"/></g>`;
 }
 function reveal(st, id){
   const T = 'var(--or)';
@@ -512,8 +561,8 @@ function draw(){
       if(id === 'size' || id === 'all') s += `<line x1="${X0+st.cx}" y1="${Y0+st.cy}" x2="${X0+st.cx+st.r}" y2="${Y0+st.cy}" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity=".7" pointer-events="none"/>` + handle(X0+st.cx+st.r, Y0+st.cy, 'size');
     } else s += reveal(st, id);
     s += markers(st, id) + tip(st);
-    s += `<circle cx="${990 - meter(st, id).length*13.3 - 18}" cy="18" r="7" fill="${drag ? 'var(--or)' : '#5e5e5e'}"/>
-      <text x="990" y="26" text-anchor="end" fill="${drag ? 'var(--or)' : '#fff'}">${esc(meter(st, id))}</text>`;
+    s += `<circle cx="${990 - meter(st, id).replace(/ +/g, ' ').length*(SMALL.matches ? 19.3 : 13.3) - 18}" cy="18" r="7" fill="${drag ? 'var(--or)' : '#5e5e5e'}"/>
+      <text class="mt" x="990" y="26" text-anchor="end" fill="${drag ? 'var(--or)' : '#fff'}">${esc(meter(st, id))}</text>`;
   }
   svg.innerHTML = s;
 }
@@ -602,11 +651,12 @@ function renderPills(){
   $('pills').innerHTML = names.map((n, i) => {
     const sc = i < 5 ? S.scores[i] : (S.quiz && S.quiz.i >= 4 && S.quiz.answered ? S.quiz.pts : null);
     const on = (S.phase === 'play' && i === S.lvl) || (S.phase === 'quiz' && i === 5);
-    return `<span class="pill ${sc != null ? 'done' : on ? 'on' : ''}">${n} ${sc != null ? Math.round(sc) : '--'}</span>`;
+    return `<span class="pill ${sc != null ? 'done' : on ? 'on' : ''}">${n} <b>${sc != null ? Math.round(sc) : '--'}</b></span>`;
   }).join('');
 }
+function renderCode(){ $('code').innerHTML = codeLines().map((l, i) => `<span class="n">${i+1}</span>${l}`).join('\n'); }
 function renderSide(){
-  $('code').innerHTML = codeLines().map((l, i) => `<span class="n">${i+1}</span>${l}`).join('\n');
+  renderCode();
   const id = S.phase === 'play' ? LV[S.lvl].id : null;
   $('file').textContent = S.phase === 'quiz' ? 'quiz.js' : 'flag.js';
   $('lvlname').textContent = S.phase === 'play' ? `level ${S.lvl+1}/5` : `bonus ${S.quiz.i+1}/5`;
@@ -633,8 +683,9 @@ function renderSide(){
   fair.classList.toggle('bad', !!S.away);
   $('quiz').classList.toggle('show', S.phase === 'quiz');
   $('clock').classList.toggle('show', S.phase === 'play');
-  board.classList.toggle('omode', S.phase === 'quiz');
-  $('streak').textContent = S.streak >= 2 ? `${S.streak} in a row` : '';
+  board.classList.toggle('omode', S.phase === 'quiz'); document.body.classList.toggle('inquiz', S.phase === 'quiz');
+  board.classList.toggle('still', S.revealed); // nothing to drag: swiping over the flag scrolls the page
+  $('streak').textContent = S.streak >= 2 ? SMALL.matches ? `x${S.streak}` : `${S.streak} in a row` : '';
 }
 
 // ---------- typed values ----------
@@ -679,6 +730,13 @@ $('tfields').addEventListener('change', e => { const i = e.target.closest('input
   e.preventDefault();
   $('tnote').textContent = 'Pasting is turned off. Type the values yourself.';
 }));
+/** While dragging, only what changes with the drag, once per frame: phones can't redo the whole page that often. */
+let dragFrame = 0;
+function renderDrag(){
+  dragFrame = 0;
+  if(!drag) return;
+  draw(); renderCode(); renderType();
+}
 function render(){
   showView();
   if(S.phase === 'intro') renderName();
@@ -766,8 +824,10 @@ function answer(k, left){
   S.term.push([ok ? 'ok' : 'bad', `${ok ? 'PASS' : 'ERR '}  q${Q.i+1}  +${pts}`]);
   if(ok){ beep(880); setTimeout(() => beep(1320), 110); popup('Correct', `+${pts}`); if(secs < 4) confetti(50); }
   else { beep(196, .25, 'square', .05); shake(); }
-  renderSide();
+  renderSide(); showButton();
 }
+/** On the smallest phones the button can be just off the screen: bring it up once it's the thing to press. */
+function showButton(){ if(SMALL.matches) $('ctl').scrollIntoView({block: 'nearest'}); }
 
 // ---------- music on the leaderboard: Dhono Dhanno Pushpo Bhora (instrumental), fades in ----------
 const music = new Audio('assets/victory-song-v2.m4a');
@@ -798,6 +858,7 @@ document.addEventListener('visibilitychange', () => {
 
 // ---------- the story of the flag: a short film between the last question and the score ----------
 const film = $('film');
+if(SMALL.matches) film.src = 'assets/flag-story-bn-phone.mp4'; // the same film, half the download
 let filmOK = true;
 function playFilm(){
   render();
@@ -1064,12 +1125,13 @@ function act(a){
     render(); return;
   }
   if(a === 'next'){
+    if(SMALL.matches) scrollTo(0, 0);
     if(S.lvl < 4){ S.lvl++; setupLevel(); render(); }
     else startQuiz();
     return;
   }
   if(a === 'qnext'){
-    if(S.quiz.i < 4){ S.quiz.i++; showQ(); return; }
+    if(S.quiz.i < 4){ S.quiz.i++; if(SMALL.matches) scrollTo(0, 0); showQ(); return; }
     scores = null;
     S.phase = filmOK ? 'film' : 'quiz';
     submitScore(); // at once, so leaving during the film loses nothing
@@ -1085,6 +1147,7 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-g]'), r = e.target.closest('[data-r]');
   if(g){ S.st.g = g.dataset.g; beep(520, .06); render(); }
   if(r){ S.st.rc = r.dataset.r; beep(620, .06); render(); }
+  if((g || r) && S.st.g && S.st.rc) showButton();
 });
 
 // ---------- dragging ----------
@@ -1093,7 +1156,10 @@ function pt(e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY
 svg.addEventListener('pointerdown', e => {
   const t = e.target.closest('[data-drag]');
   if(!t || S.phase !== 'play' || S.revealed) return;
-  drag = {kind: t.dataset.drag, p0: pt(e), s0: {...S.st}};
+  const p = pt(e), st = S.st, fromCentre = Math.hypot(p.x - X0 - st.cx, p.y - Y0 - st.cy);
+  // The handle's touch area reaches into the circle: nearer the middle, the circle is what's meant.
+  const kind = LV[S.lvl].id === 'all' && t.dataset.drag === 'size' && fromCentre < st.r*.55 ? 'move' : t.dataset.drag;
+  drag = {kind, p0: p, s0: {...st}, d0: fromCentre};
   svg.setPointerCapture(e.pointerId); board.classList.add('dragging'); e.preventDefault();
 });
 svg.addEventListener('pointermove', e => {
@@ -1101,8 +1167,8 @@ svg.addEventListener('pointermove', e => {
   const p = pt(e), dx = p.x - drag.p0.x, dy = p.y - drag.p0.y, s0 = drag.s0, st = S.st;
   if(drag.kind === 'edge') st.w = clamp(s0.w + dx, 560, 870);
   if(drag.kind === 'move'){ st.cx = clamp(s0.cx + dx, st.r*.3, st.w - st.r*.3); st.cy = clamp(s0.cy + dy, st.r*.3, H - st.r*.3); }
-  if(drag.kind === 'size') st.r = clamp(Math.hypot(p.x - X0 - st.cx, p.y - Y0 - st.cy), 30, 250);
-  render();
+  if(drag.kind === 'size') st.r = clamp(s0.r + Math.hypot(p.x - X0 - st.cx, p.y - Y0 - st.cy) - drag.d0, 30, 250);
+  if(!dragFrame) dragFrame = requestAnimationFrame(renderDrag);
 });
 const stop = () => { if(!drag) return; drag = null; board.classList.remove('dragging'); render(); };
 svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
