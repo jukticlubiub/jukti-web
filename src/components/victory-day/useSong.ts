@@ -73,7 +73,20 @@ export function useSong() {
     gestures.forEach((g) => document.addEventListener(g, onGesture, true));
     start();
 
+    // Fetch it once the page itself has loaded, so it's ready by the first tap.
+    let idle = 0;
+    const fetchAhead = () => {
+      idle = window.setTimeout(() => {
+        const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+        if (isSoundOn() && !connection?.saveData) song.preload = "auto";
+      }, 300);
+    };
+    if (document.readyState === "complete") fetchAhead();
+    else window.addEventListener("load", fetchAhead, { once: true });
+
     return () => {
+      window.clearTimeout(idle);
+      window.removeEventListener("load", fetchAhead);
       keepTime();
       song.pause();
       song.removeEventListener("play", onPlay);

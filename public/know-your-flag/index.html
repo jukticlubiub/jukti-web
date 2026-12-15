@@ -755,7 +755,7 @@ function answer(k, left){
 }
 
 // ---------- music on the leaderboard: Dhono Dhanno Pushpo Bhora (instrumental), fades in ----------
-const music = new Audio('assets/victory-music.mp3');
+const music = new Audio('assets/victory-song-v2.m4a');
 music.preload = 'none'; music.loop = true;
 const MUSIC_LEVEL = .5; // leaves room for the jet and the fanfare
 let fadeT = null, musicOn = true, musicHeld = false;
@@ -771,7 +771,7 @@ function fadeTo(target, ms, done){
 }
 function musicIn(){
   if(!musicOn) return;
-  try { music.volume = 0; music.currentTime = 0; const p = music.play(); if(p) p.catch(() => {}); fadeTo(MUSIC_LEVEL, 4500); } catch(e) {}
+  try { music.volume = 0; music.currentTime = 0; const p = music.play(); if(p) p.catch(() => {}); fadeTo(MUSIC_LEVEL, 1800); } catch(e) {}
 }
 function musicOut(ms = 900){ fadeTo(0, ms, () => music.pause()); }
 
@@ -936,7 +936,7 @@ async function begin(){
     if(why === 'invalid_name' || why === 'name_taken') $('uname').focus();
     return;
   }
-  musicOut();
+  musicOut(); if(musicOn) music.preload = 'auto'; // ready by the time the game ends
   S = fresh(); S.phase = 'play'; S.runId = r.data.run; S.player = {name: player.status === 'new' ? r.data.name : player.name};
   S.term = [['p', 'jukti@cse:~$ node flag.js --debug'], ['m', `player: ${S.player.name}`]];
   if(document.activeElement) document.activeElement.blur();

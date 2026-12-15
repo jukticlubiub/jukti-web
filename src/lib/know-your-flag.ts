@@ -13,8 +13,9 @@ export const FLAG_EVENT_ENDS = "2026-12-17T00:00:00+06:00"; // the end of 16 Dec
 
 export const FLAG_GAME_PATH = "/know-your-flag";
 
-/** Dhono Dhanno Pushpo Bhora (instrumental): the site's background song, also on the game's leaderboard. */
-export const VICTORY_SONG = `${FLAG_GAME_PATH}/assets/victory-music.mp3`;
+/** Dhono Dhanno Pushpo Bhora (instrumental): the site's background song, also on the game's leaderboard.
+ * Browsers keep it for a month (next.config.ts): give a changed file a new name. */
+export const VICTORY_SONG = `${FLAG_GAME_PATH}/assets/victory-song-v2.m4a`;
 
 const endsAt = Date.parse(FLAG_EVENT_ENDS);
 

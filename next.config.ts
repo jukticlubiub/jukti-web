@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { VICTORY_SONG } from "./src/lib/know-your-flag";
 
 // Read when the server starts: restart `next dev` after changing NEXT_PUBLIC_SUPABASE_URL.
 const supabaseHost = (() => {
@@ -20,6 +21,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Next's development badge, out of the bottom-left corner (where the Contact us button sits).
   devIndicators: { position: "bottom-right" },
+  async headers() {
+    return [
+      // The Victory Day song: kept by the browser, so it starts at once on the next page or visit.
+      { source: VICTORY_SONG, headers: [{ key: "Cache-Control", value: "public, max-age=2592000, immutable" }] },
+    ];
+  },
   async rewrites() {
     return [
       // The Victory Day game, a static page in public/ (see lib/know-your-flag.ts).
