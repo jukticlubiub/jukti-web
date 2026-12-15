@@ -31,7 +31,7 @@ header img{height:46px;width:auto;display:block}
 .day b{display:block;font:800 20px/1.2 "Noto Sans Bengali",var(--sans);color:var(--or)}
 .day span{font-size:14px;color:var(--body)}
 .head{display:flex;align-items:end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:26px 16px}
-h1,h2,.mside h3,.dhead b{font-family:var(--display);font-weight:400;color:var(--ink);letter-spacing:-.02em;-webkit-text-stroke:.028em currentColor}
+h1,h2,.mside h3{font-family:var(--display);font-weight:400;color:var(--ink);letter-spacing:-.02em;-webkit-text-stroke:.028em currentColor}
 h1{margin:0;font-size:clamp(26px,4.6vw,50px);line-height:1.1}
 .head p{margin:12px 0 0;color:var(--body);max-width:52ch}
 .pills{display:flex;gap:6px;flex-wrap:wrap}
@@ -69,11 +69,36 @@ h1{margin:0;font-size:clamp(26px,4.6vw,50px);line-height:1.1}
 .board.omode{aspect-ratio:auto;min-height:clamp(300px,40vw,520px)}
 .board.omode svg{display:none}
 .board.omode .over{position:relative;min-height:inherit}
-.end canvas{width:min(55%,380px);aspect-ratio:5/3.4}
-.end .bn{font:800 clamp(24px,4vw,38px)/1.2 "Noto Sans Bengali",sans-serif;color:var(--ink);margin-top:4px}
-.end .en{font-weight:600;color:var(--or)}
-.end .rank{margin-top:6px;font:700 clamp(14px,2vw,17px) var(--mono);color:var(--ink);background:var(--panel2);border:1px solid var(--or);border-radius:999px;padding:6px 14px}
-.end .mute{position:absolute;top:12px;right:12px;min-height:40px;padding:0 14px;font-size:14px}
+/* Three screens: name (pick a username), game, board (the leaderboard). See view() below. */
+body:not([data-view=name]) .v-name,body:not([data-view=game]) .v-game,body:not([data-view=board]) .v-board{display:none!important}
+.enter{max-width:560px;margin:8px auto 56px;padding:clamp(20px,4vw,36px)}
+.enter canvas{display:block;margin:0 auto 18px;image-rendering:pixelated}
+.enter h2{margin:0 0 8px;text-align:center}
+.enter .hello{margin:0 0 18px;text-align:center}
+.enter .form{padding:0}
+.enter .form input{min-height:54px;font-size:18px}
+.enter .form button{justify-self:stretch;min-height:52px}
+.enter ul{margin:20px 0 0;padding:18px 0 0 1.1em;border-top:1px solid var(--edge);display:grid;gap:6px;font-size:15px}
+.enter li::marker{color:var(--or)}
+.lead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.lead h2{margin:0}
+.result{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:14px 18px;margin-bottom:16px}
+.result p{margin:0;color:var(--ink);font-weight:500}
+.result .ctl{padding:0}
+@media(max-width:600px){.result{justify-content:center;text-align:center}}
+.stage{margin-bottom:16px}
+.stage canvas{display:block;width:100%;image-rendering:pixelated}
+.podium{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 auto;padding:14px 0 20px;text-align:center}
+.podium li{padding:0 6px;animation:label .4s steps(4) both}
+.podium li:nth-child(1){order:2;animation-delay:1.7s}.podium li:nth-child(2){order:1;animation-delay:1.35s}.podium li:nth-child(3){order:3;animation-delay:1s}
+@keyframes label{from{opacity:0;transform:translateY(12px)}}
+.podium b{display:block;color:var(--ink);font-weight:600;font-size:clamp(14px,2vw,19px);line-height:1.25;overflow-wrap:anywhere}
+.podium li.me b{color:var(--or2)}
+.podium em{display:block;margin-top:4px;font:400 clamp(15px,2.4vw,22px)/1.2 var(--display);color:var(--or)}
+.podium small{font:700 13px var(--mono);color:var(--mute)}
+.podium li.empty b{color:var(--mute);font-weight:400}
+.rows.in tbody tr{animation:rowin .35s steps(5) both;animation-delay:calc(1.8s + var(--i)*60ms)}
+@keyframes rowin{from{opacity:0;transform:translateX(-24px)}}
 .quiz{justify-content:flex-start;padding:clamp(14px,3vw,30px);text-align:left;align-items:stretch;gap:10px}
 .qhead{display:flex;justify-content:space-between;gap:12px;font:700 14px var(--mono);color:var(--mute)}
 .qtime{height:8px;border-radius:9px;background:var(--panel2);overflow:hidden}
@@ -114,11 +139,11 @@ h1{margin:0;font-size:clamp(26px,4.6vw,50px);line-height:1.1}
 .score tr.top td:first-child,.score td.pts{color:var(--or)}
 .score tr.me td{background:rgba(245,124,72,.14)}
 .score p{margin:0;padding:14px 16px;color:var(--mute);font-size:15px}
-.score .mine{border-top:1px solid var(--edge);color:var(--ink)}
+.score .mine{border-bottom:1px solid var(--edge);color:var(--ink)}
 @media(max-width:600px){.score table{font-size:15px}.score th,.score td{padding-inline:8px}.score th:first-child,.score td:first-child{width:2.8em;padding-left:14px}.score th:last-child,.score td:last-child{padding-right:14px}}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;padding:0 16px 16px}
 button{font:500 15px var(--sans);letter-spacing:.01em;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--edge);background:rgb(255 255 255/.04);color:var(--ink);transition:box-shadow .18s,border-color .18s,background-color .18s}
-.ctl button,.form button,.mside button,.dhead button,.end .mute{text-transform:uppercase}
+.ctl button,.form button,.lead button,.enter button,.mside button{text-transform:uppercase}
 button:hover{border-color:rgb(245 124 72/.55);box-shadow:0 10px 36px -12px rgb(245 124 72/.45)}
 button:focus-visible,.sw:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 button.go{background:var(--lava);border-color:var(--lava);color:#fff}
@@ -152,15 +177,8 @@ button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 .mbox img{height:min(76vh,720px);aspect-ratio:9/16;width:auto;border-radius:14px;border:1px solid var(--edge);background:#0b0b0b;flex:none}
 .mside{display:flex;flex-direction:column;gap:12px;flex:1}
 .mside h3{margin:0;font-size:20px;line-height:1.25}
-.mside label{font-size:14px;font-weight:600;display:grid;gap:5px}
-.mside input{font:16px var(--sans);min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--edge);background:var(--field);color:var(--ink)}
 .mside p{margin:0;font-size:14px;color:var(--mute)}
-@media(max-width:600px){.mbox{flex-direction:column;padding:14px;gap:14px}.mbox img{height:auto;width:min(78vw,340px)}.mside{width:100%}}
-.dbox{width:min(100%,1100px,calc((100vh - 130px)*16/9));min-width:min(100%,320px);background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:14px;display:grid;gap:12px}
-.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 4px 0}
-.dhead b{display:block;font-size:17px;line-height:1.3}
-.dhead span{font:14px var(--mono);color:var(--or)}
-.dbox video{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;display:block}
+@media(max-width:600px){.mbox{flex-direction:column;padding:14px;gap:14px}.mbox img{height:min(54vh,600px);width:auto}.mside{width:100%}}
 h2{font-size:clamp(18px,2.2vw,24px);margin:20px 0 16px;scroll-margin-top:20px}
 footer{border-top:1px solid var(--edge)}
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding-block:24px}
@@ -170,11 +188,11 @@ footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:spac
 .site{font-weight:500;font-size:clamp(18px,2.4vw,22px);text-decoration:none}
 .site:hover{text-decoration:underline}
 footer small{display:block;color:var(--mute);font-size:14px}
-@media(max-width:600px){header img{height:36px}.day b{font-size:17px}.code{font-size:14px}.pill{padding:8px 9px;font-size:12px}.end canvas{width:min(48%,380px)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+@media(max-width:600px){header img{height:36px}.day b{font-size:17px}.code{font-size:14px}.pill{padding:8px 9px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 </head>
-<body>
+<body data-view="name">
 <header><div class="wrap">
   <a href="/" aria-label="Back to the JUKTI website" title="Back to the JUKTI website"><img src="assets/jukti-white.webp" alt="JUKTI, Club of CSE, IUB"></a>
   <div class="day"><b lang="bn">বিজয় দিবসের শুভেচ্ছা</b><span>16 December, Victory Day</span></div>
@@ -184,14 +202,32 @@ footer small{display:block;color:var(--mute);font-size:14px}
   <div class="head">
     <div>
       <h1>Know Your Flag</h1>
-      <p>Most people draw the flag of Bangladesh wrong. Debug it in five levels, beat the clock, then take the 1971 bonus round.</p>
+      <p class="v-name">Most people draw the flag of Bangladesh wrong. Debug it in five levels, beat the clock, then take the 1971 bonus round.</p>
     </div>
     <div class="pills" id="pills"></div>
   </div>
 
-  <div class="game">
+  <section class="card enter v-name" aria-labelledby="enterTitle">
+    <canvas id="hero" width="34" height="27" style="width:170px;height:135px" aria-hidden="true"></canvas>
+    <h2 id="enterTitle">Who is playing?</h2>
+    <p class="hello" id="hello"></p>
+    <form class="form" id="who" novalidate>
+      <label for="uname" id="unameWrap">Choose a username<input id="uname" autocomplete="nickname" maxlength="24" spellcheck="false" aria-describedby="whoMsg"></label>
+      <small id="whoMsg" role="status"></small>
+      <button class="go" id="startBtn">Start the game</button>
+    </form>
+    <div class="ctl" style="padding:12px 0 0;justify-content:center"><button data-a="board">See the leaderboard</button></div>
+    <ul>
+      <li>Everyone gets one try, so make it count.</li>
+      <li>Fix the flag in five levels, then answer five questions about 1971.</li>
+      <li>Faster answers earn more points, and good levels in a row earn a bonus.</li>
+      <li>Stay on this tab. Leaving during a level costs 25 points, leaving during a question forfeits it, and JUKTI can see it.</li>
+    </ul>
+  </section>
+
+  <div class="game v-game">
     <div class="card">
-      <div class="bar"><i></i><i></i><i></i><span>preview.svg</span><span class="fair" id="fair"></span><em id="status">3:2, centred, wrong colours</em></div>
+      <div class="bar"><i></i><i></i><i></i><span>preview.svg</span><span class="fair" id="fair"></span><em id="status"></em></div>
       <div class="board" id="board">
         <svg id="svg" viewBox="0 0 1000 640" aria-label="Flag of Bangladesh game board"></svg>
         <div class="clock" id="clock"><span>time <em id="secs">0.0s</em></span><span id="streak"></span></div>
@@ -202,26 +238,15 @@ footer small{display:block;color:var(--mute);font-size:14px}
           <div class="opts" id="opts"></div>
           <p class="qwhy" id="qwhy"></p>
         </div>
-        <div class="over end" id="end">
-          <button class="mute" data-a="mute" id="mute" aria-pressed="true">Music: on</button>
-          <canvas id="wave" width="840" height="570" aria-hidden="true"></canvas>
-          <div class="bn">শুভ বিজয় দিবস</div>
-          <div class="en">Happy Victory Day. 55 years of freedom.</div>
-          <div class="rank" id="rank"></div>
-        </div>
         <canvas id="fx" aria-hidden="true"></canvas>
       </div>
     </div>
 
     <div class="side">
       <div class="card">
-        <div class="bar"><i></i><i></i><i></i><span id="file">flag.js</span><em id="lvlname">intro</em></div>
+        <div class="bar"><i></i><i></i><i></i><span id="file">flag.js</span><em id="lvlname"></em></div>
         <pre class="code" id="code"></pre>
         <p class="ask" id="ask"></p>
-        <form class="form" id="who" novalidate>
-          <label for="uname" id="unameWrap">Choose a username<input id="uname" autocomplete="nickname" maxlength="24" spellcheck="false"></label>
-          <small id="whoMsg" role="status"></small>
-        </form>
         <div class="sws" id="sws">
           <div><p>Green</p><div class="row" id="gRow"></div></div>
           <div><p>Red</p><div class="row" id="rRow"></div></div>
@@ -239,15 +264,31 @@ footer small{display:block;color:var(--mute);font-size:14px}
     </div>
   </div>
 
-  <h2 id="scoreboard">Live scoreboard</h2>
-  <div class="card score">
-    <div class="bar"><b class="live off" id="liveDot" aria-hidden="true"></b><span>scoreboard</span><em id="players"></em></div>
-    <div class="rows" id="rows"><p>Loading the scoreboard...</p></div>
-    <p class="mine" id="mine" hidden></p>
-  </div>
+  <section class="v-board" aria-labelledby="scoreboard">
+    <div class="card result" id="end" hidden>
+      <p id="result" role="status"></p>
+      <div class="ctl" id="endctl"></div>
+    </div>
+    <div class="lead">
+      <h2 id="scoreboard" tabindex="-1">Leaderboard</h2>
+      <div class="row">
+        <button id="soundBtn" data-a="mute" aria-pressed="true">Sound: on</button>
+        <button class="go" id="playBtn" data-a="name" hidden>Play the game</button>
+      </div>
+    </div>
+    <div class="card score stage">
+      <div class="bar"><b class="live off" id="liveDot" aria-hidden="true"></b><span>top 3</span><em id="players"></em></div>
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <ol class="podium" id="podium"></ol>
+    </div>
+    <div class="card score">
+      <p class="mine" id="mine" hidden></p>
+      <div class="rows" id="rows"><p>Loading the leaderboard...</p></div>
+    </div>
+  </section>
 
-  <h2>The official spec</h2>
-  <div class="spec lock" id="spec">
+  <h2 class="v-board">The official spec</h2>
+  <div class="spec lock v-board" id="spec">
     <div><b data-spec="10 : 6">? : ?</b><span>Length to width</span></div>
     <div><b data-spec="0.45 L">?.?? L</b><span>Circle centre from the pole</span></div>
     <div><b data-spec="L / 5">L / ?</b><span>Circle radius</span></div>
@@ -258,24 +299,14 @@ footer small{display:block;color:var(--mute);font-size:14px}
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="mbox">
-    <img id="badgeImg" alt="Your Know Your Flag story badge">
+    <img id="badgeImg" alt="Your result, as a picture to share">
     <div class="mside">
-      <h3 id="mTitle">Your Victory Day badge</h3>
-      <label id="bnameWrap" for="bname">Name on the badge<input id="bname" maxlength="40" autocomplete="name"></label>
-      <button class="go" id="bsave">Save badge</button>
+      <h3 id="mTitle">Share my result</h3>
+      <button class="go" id="bshare">Share to Facebook or Instagram</button>
+      <button id="bsave">Save image</button>
       <button id="bclose">Close</button>
-      <p id="bmsg"></p>
+      <p id="bmsg" role="status"></p>
     </div>
-  </div>
-</div>
-
-<div class="modal" id="docm" hidden role="dialog" aria-modal="true" aria-labelledby="docTitle">
-  <div class="dbox">
-    <div class="dhead">
-      <div><b id="docTitle">The story of our flag</b><span>A short documentary, about 2.5 minutes</span></div>
-      <button id="dskip">Skip to my result</button>
-    </div>
-    <video id="docv" src="assets/flag-story.mp4" poster="assets/flag-story.jpg" controls playsinline preload="metadata"></video>
   </div>
 </div>
 
@@ -338,7 +369,6 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const rnd = (a,b) => a + Math.random()*(b-a);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle = a => a.map(v => [Math.random(), v]).sort((p,q) => p[0]-q[0]).map(p => p[1]);
-const framed = (() => { try { return window.self !== window.top; } catch(e) { return true; } })();
 
 // this device: undefined while checking, false when the site can't be reached, else {status: new | unfinished | locked | finished, ...}
 let S, player, problem = '';
@@ -376,12 +406,6 @@ function rank(){
   if(p >= .55) return 'Junior Debugger';
   return 'Flag Intern';
 }
-function grade(){
-  const p = rawTotal() / MAXRAW;
-  const tail = p >= .9 ? 'Flag-perfect, and fast.' : p >= .75 ? 'Nearly to spec.' : p >= .55 ? 'A few bugs left. The spec is below.' : 'Back to the spec sheet. It is right below.';
-  return `${total()} of ${maxTotal()} points. ${tail}`;
-}
-
 // ---------- rulers + live meter (units: flag height = 6) ----------
 const U = H/6, RB = Y0 + H + 12, RL = 62, RLEN = 870;
 const u = v => (v/U).toFixed(2);
@@ -467,22 +491,16 @@ function reveal(st, id){
 }
 function draw(){
   const st = S.st, id = S.phase === 'play' ? LV[S.lvl].id : null;
-  const showRuler = S.phase === 'intro' || S.phase === 'play';
-  let s = showRuler ? rulers() : '';
-  if(S.phase === 'intro'){
-    const bad = {w:720, cx:360, cy:H/2, r:192, g:'#00A651', rc:'#FF0000'};
-    s += flagSVG(bad) + markers(bad, null) + `<text x="990" y="45" text-anchor="end" fill="var(--err)">how most people draw it: 9 x 6</text>`;
-  } else if(S.phase === 'play'){
+  let s = S.phase === 'play' ? rulers() : '';
+  if(S.phase === 'play'){
     s += flagSVG(st, {move: !S.revealed && (id === 'pos' || id === 'all')});
     if(!S.revealed){
       if(id === 'ratio') s += `<line x1="${X0+st.w}" y1="${Y0}" x2="${X0+st.w}" y2="${Y0+H}" stroke="var(--or)" stroke-width="4" stroke-dasharray="10 8"/>` + handle(X0+st.w, Y0+H/2, 'edge');
       if(id === 'size' || id === 'all') s += `<line x1="${X0+st.cx}" y1="${Y0+st.cy}" x2="${X0+st.cx+st.r}" y2="${Y0+st.cy}" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" opacity=".7" pointer-events="none"/>` + handle(X0+st.cx+st.r, Y0+st.cy, 'size');
     } else s += reveal(st, id);
-    if(showRuler){
-      s += markers(st, id) + tip(st);
-      s += `<circle cx="${990 - meter(st, id).length*13.3 - 18}" cy="18" r="7" fill="${drag ? 'var(--or)' : '#5e5e5e'}"/>
-        <text x="990" y="26" text-anchor="end" fill="${drag ? 'var(--or)' : '#fff'}">${esc(meter(st, id))}</text>`;
-    }
+    s += markers(st, id) + tip(st);
+    s += `<circle cx="${990 - meter(st, id).length*13.3 - 18}" cy="18" r="7" fill="${drag ? 'var(--or)' : '#5e5e5e'}"/>
+      <text x="990" y="26" text-anchor="end" fill="${drag ? 'var(--or)' : '#fff'}">${esc(meter(st, id))}</text>`;
   }
   svg.innerHTML = s;
 }
@@ -493,28 +511,12 @@ function codeLines(){
   const val = v => `<span class="v">${v}</span>`;
   const f = n => (Math.round(n*1000)/1000).toString();
   const k = '<span class="k">const</span>';
-  if(S.phase === 'intro') return [
-    `<span class="c">// spot the bugs in this flag</span>`,
-    `${k} W = <span class="v">900</span>, H = <span class="v">600</span>;`,
-    `${k} cx = W / <span class="v">2</span>;`,
-    `${k} r  = H / <span class="v">2.5</span>;`,
-    `${k} GREEN = <span class="s">"#00A651"</span>;`,
-    `${k} RED   = <span class="s">"#FF0000"</span>;`,
-    `<span class="c">// 4 bugs, 5 levels, 1 bonus round</span>`];
   if(S.phase === 'quiz') return [
     `<span class="c">// bonus round: 1971</span>`,
     `${k} round = <span class="s">"Liberation War"</span>;`,
     `${k} perAnswer = <span class="v">20</span> + speedBonus;`,
     `${k} timeLimit = <span class="v">${QTIME}</span>; <span class="c">// seconds</span>`,
     `ask(questions[<span class="v">${S.quiz.i}</span>]);`];
-  if(S.phase === 'end') return [
-    `<span class="c">// the official spec</span>`,
-    `${k} W = <span class="v">1000</span>, H = W * <span class="v">0.6</span>;`,
-    `${k} cx = W * <span class="v">0.45</span>;`,
-    `${k} r  = W / <span class="v">5</span>;`,
-    `${k} GREEN = <span class="s">"#006A4E"</span>;`,
-    `${k} RED   = <span class="s">"#F42A41"</span>;`,
-    `<span class="k">while</span> (true) remember(<span class="v">1971</span>);`];
   const L = [`<span class="c">// level ${S.lvl+1} of 5: ${LV[S.lvl].name.toLowerCase()}</span>`];
   if(id === 'ratio') L.push(`${k} H = <span class="v">600</span>;`, `${k} W = ${val(f(600*st.w/H))};`);
   if(id === 'pos') L.push(`${k} cx = W * ${val(f(st.cx/st.w))};`, `${k} cy = H * ${val(f(st.cy/H))};`);
@@ -525,16 +527,15 @@ function codeLines(){
   if(rv) L.push(`<span class="c">// ${esc(LV[S.lvl].learn)}</span>`);
   return L;
 }
-function saveLine(){
-  const sv = S.save;
-  if(sv === 'saving') return ' Saving your score...';
-  if(sv === 'saved') return player && player.rank ? ` Score saved. You are number ${player.rank} on the scoreboard.` : ' Score saved.';
-  if(sv === 'ended') return ' The event has ended, so this run is not on the scoreboard.';
-  if(sv === 'rejected') return ' This run could not be added to the scoreboard.';
-  if(sv === 'failed') return ' Your score could not be saved. Check your connection and press Retry.';
-  return '';
+function resultLine(){
+  const sv = S.save, pts = `You scored ${total()} points.`;
+  if(sv === 'saved') return player && player.rank ? `${pts} You are number ${player.rank} on the leaderboard.` : pts;
+  if(sv === 'ended') return `${pts} The event has ended, so this run is not on the leaderboard.`;
+  if(sv === 'rejected') return `${pts} This run could not be added to the leaderboard.`;
+  if(sv === 'failed') return `${pts} It could not be saved. Check your connection and press Retry.`;
+  return `${pts} Saving your score...`;
 }
-const WHO_NOTE = 'Your username, score and time appear on the public scoreboard. One try per person: we remember this device with a cookie, and keep a scrambled copy of your IP address to keep things fair.';
+const WHO_NOTE = 'Your username, score and time appear on the public leaderboard. We remember this device with a cookie, and keep a scrambled copy of your IP address to keep things fair.';
 const PROBLEMS = {
   invalid_name: 'Use 2 to 24 letters or numbers. Spaces, dots, dashes and underscores are fine too.',
   name_taken: 'That username is taken. Please choose another.',
@@ -542,26 +543,61 @@ const PROBLEMS = {
   ip_full: 'Too many people have played from this network. Try another connection, or ask a JUKTI member.',
   failed: 'Could not start. Check your connection and try again.'
 };
-function introText(){
-  if(player && player.status === 'finished') return `You have played, ${player.name}: ${player.total} points${player.rank ? `, number ${player.rank} on the scoreboard` : ''}. Everyone gets one try. Thank you for playing!`;
-  if(player && player.status === 'locked') return `You have already used your try, ${player.name}. Follow the live scoreboard below.`;
-  const again = player && player.status === 'unfinished' ? `Welcome back, ${player.name}. Your last game was not finished, so you can start again one more time. ` : 'You get one try, so make it count. ';
-  return `${again}Drag or type the values. Faster commits earn up to 20 bonus points, and 90+ on consecutive levels earns a streak bonus. Fair play: stay on this tab. Leaving during a level costs ${AWAY_PEN} points, leaving during a question forfeits it, and every switch is reported to JUKTI.`;
-}
 const mayPlay = () => !!player && (player.status === 'new' || player.status === 'unfinished');
+// Which screen is up: the username first, then the game, then the leaderboard. Anyone can also open
+// the leaderboard without playing (/know-your-flag#scoreboard); someone who has played lands there.
+let wantBoard = location.hash === '#scoreboard';
+const view = () => S.phase === 'end' ? 'board' : S.phase !== 'intro' ? 'game' : wantBoard || (player && !mayPlay()) ? 'board' : 'name';
+function showView(){
+  const v = view(), was = document.body.dataset.view;
+  if(v === was) return;
+  document.body.dataset.view = v;
+  history.replaceState(null, '', location.pathname + (v === 'board' ? '#scoreboard' : ''));
+  scrollTo(0, 0);
+  if(v === 'board'){ stageReset(); loadBoard(); $('scoreboard').focus({preventScroll: true}); }
+}
+function renderName(){
+  const again = player && player.status === 'unfinished';
+  $('hello').textContent = player === false ? 'Could not reach the game. Check your connection.'
+    : again ? `Welcome back, ${player.name}. Your last game was not finished, so you can start again one more time.`
+    : 'Your name goes on the leaderboard.';
+  $('who').classList.add('show');
+  $('unameWrap').hidden = again || player === false;
+  $('uname').setAttribute('aria-invalid', String(problem === 'invalid_name' || problem === 'name_taken'));
+  $('whoMsg').hidden = player === false;
+  $('whoMsg').className = problem ? 'bad' : '';
+  $('whoMsg').textContent = problem ? PROBLEMS[problem] : WHO_NOTE;
+  $('startBtn').disabled = player === undefined || starting;
+  $('startBtn').textContent = player === undefined ? 'Loading...' : player === false ? 'Try again' : starting ? 'Starting...' : 'Start the game';
+}
+function renderEnd(){
+  const over = S.phase === 'end', played = over || (player && player.status === 'finished');
+  $('end').hidden = !over;
+  $('playBtn').hidden = over || !mayPlay();
+  $('soundBtn').textContent = `Sound: ${musicOn ? 'on' : 'off'}`; $('soundBtn').setAttribute('aria-pressed', musicOn);
+  $('spec').classList.toggle('lock', !played);
+  if(played) document.querySelectorAll('[data-spec]').forEach(b => { b.textContent = b.dataset.spec; });
+  if(!over) return;
+  $('result').textContent = resultLine();
+  const failed = S.save === 'failed';
+  $('endctl').innerHTML = `${failed ? '<button class="go" data-a="retry">Retry saving</button>' : ''}<button class="${failed ? '' : 'go'}" data-a="share">Share my result</button>`;
+}
+function renderPills(){
+  $('pills').hidden = S.phase === 'intro';
+  const names = [...LV.map(l => l.name), '1971'];
+  $('pills').innerHTML = names.map((n, i) => {
+    const sc = i < 5 ? S.scores[i] : (S.quiz && S.quiz.i >= 4 && S.quiz.answered ? S.quiz.pts : null);
+    const on = (S.phase === 'play' && i === S.lvl) || (S.phase === 'quiz' && i === 5);
+    return `<span class="pill ${sc != null ? 'done' : on ? 'on' : ''}">${n} ${sc != null ? Math.round(sc) : '--'}</span>`;
+  }).join('');
+}
 function renderSide(){
   $('code').innerHTML = codeLines().map((l, i) => `<span class="n">${i+1}</span>${l}`).join('\n');
   const id = S.phase === 'play' ? LV[S.lvl].id : null;
   $('file').textContent = S.phase === 'quiz' ? 'quiz.js' : 'flag.js';
-  $('lvlname').textContent = S.phase === 'play' ? `level ${S.lvl+1}/5` : S.phase === 'quiz' ? `bonus ${S.quiz.i+1}/5` : S.phase;
-  $('ask').textContent = S.phase === 'intro' ? introText()
-    : S.phase === 'end' ? grade() + saveLine() : S.phase === 'quiz' ? 'Answer before the bar runs out. Keys 1 to 4 work too.'
+  $('lvlname').textContent = S.phase === 'play' ? `level ${S.lvl+1}/5` : `bonus ${S.quiz.i+1}/5`;
+  $('ask').textContent = S.phase === 'quiz' ? 'Answer before the bar runs out. Keys 1 to 4 work too.'
     : (S.revealed ? LV[S.lvl].learn : LV[S.lvl].ask);
-  $('who').classList.toggle('show', S.phase === 'intro' && mayPlay());
-  $('unameWrap').hidden = !player || player.status !== 'new';
-  $('uname').setAttribute('aria-invalid', String(problem === 'invalid_name' || problem === 'name_taken'));
-  $('whoMsg').className = problem ? 'bad' : '';
-  $('whoMsg').textContent = problem ? PROBLEMS[problem] : WHO_NOTE;
   const showSw = id === 'colour' && !S.revealed;
   $('sws').classList.toggle('show', showSw);
   if(showSw){
@@ -569,36 +605,22 @@ function renderSide(){
     $('rRow').innerHTML = S.st.rs.map(c => `<button class="sw${S.st.rc === c ? ' pick' : ''}" data-r="${c}" style="background:${c}" aria-label="red ${c}"></button>`).join('');
   }
   let b = '';
-  if(S.phase === 'intro') b = mayPlay() ? `<button class="go" data-a="start" ${starting ? 'disabled' : ''}>${starting ? 'Starting...' : 'Start debugging'}</button>`
-    : player === undefined ? '<button disabled>Loading...</button>'
-    : player === false ? '<button class="go" data-a="whoami">Could not connect. Try again</button>' : '';
-  else if(S.phase === 'play') b = S.revealed
+  if(S.phase === 'play') b = S.revealed
     ? `<button class="go" data-a="next">${S.lvl === 4 ? 'Bonus round: 1971' : 'Next level'}</button>`
     : `<button class="go" data-a="commit" ${id === 'colour' && !(S.st.g && S.st.rc) ? 'disabled' : ''}>Commit</button>`;
-  else if(S.phase === 'quiz') b = S.quiz.answered ? `<button class="go" data-a="qnext">${S.quiz.i === 4 ? 'See my result' : 'Next question'}</button>` : '';
-  else b = `${S.save === 'failed' ? '<button class="go" data-a="retry">Retry saving</button>' : ''}<button data-a="copy" id="copyBtn">Copy my score</button><button class="${S.save === 'failed' ? '' : 'go'}" data-a="badge">Get my story badge</button>${docOK ? '<button data-a="doc">Watch the flag story</button>' : ''}`;
+  else if(S.quiz.answered) b = `<button class="go" data-a="qnext">${S.quiz.i === 4 ? 'See the leaderboard' : 'Next question'}</button>`;
   $('ctl').innerHTML = b;
-  const names = [...LV.map(l => l.name), '1971'];
-  $('pills').innerHTML = names.map((n, i) => {
-    const sc = i < 5 ? S.scores[i] : (S.quiz && S.quiz.i >= 4 && S.quiz.answered ? S.quiz.pts : null);
-    const on = (S.phase === 'play' && i === S.lvl) || (S.phase === 'quiz' && i === 5);
-    return `<span class="pill ${sc != null ? 'done' : on ? 'on' : ''}">${n} ${sc != null ? Math.round(sc) : '--'}</span>`;
-  }).join('');
   $('term').innerHTML = S.term.map(t => `<div class="${t[0]}">${esc(t[1])}</div>`).join('');
   $('term').scrollTop = 1e6;
-  $('status').textContent = S.phase === 'intro' ? '3:2, centred, wrong colours' : S.phase === 'end' ? 'to spec' : S.phase === 'quiz' ? 'bonus round' : (S.revealed ? 'validated' : 'editing...');
-  $('spec').classList.toggle('lock', S.phase !== 'end');
-  if(S.phase === 'end') document.querySelectorAll('[data-spec]').forEach(b => { b.textContent = b.dataset.spec; });
+  $('status').textContent = S.phase === 'quiz' ? 'bonus round' : (S.revealed ? 'validated' : 'editing...');
   renderType();
   const fair = $('fair');
-  fair.textContent = S.phase === 'intro' ? '' : S.away ? `left tab ${S.away}x` : 'fair play OK';
+  fair.textContent = S.away ? `left tab ${S.away}x` : 'fair play OK';
   fair.classList.toggle('bad', !!S.away);
-  $('end').classList.toggle('show', S.phase === 'end');
   $('quiz').classList.toggle('show', S.phase === 'quiz');
   $('clock').classList.toggle('show', S.phase === 'play');
-  board.classList.toggle('omode', S.phase === 'quiz' || S.phase === 'end');
+  board.classList.toggle('omode', S.phase === 'quiz');
   $('streak').textContent = S.streak >= 2 ? `${S.streak} in a row` : '';
-  if(S.phase === 'end') $('rank').textContent = `Rank: ${rank()}` + (S.away >= AWAY_FLAG ? `  |  flagged: left the tab ${S.away} times` : '');
 }
 
 // ---------- typed values ----------
@@ -643,7 +665,12 @@ $('tfields').addEventListener('change', e => { const i = e.target.closest('input
   e.preventDefault();
   $('tnote').textContent = 'Pasting is turned off. Type the values yourself.';
 }));
-function render(){ draw(); renderSide(); }
+function render(){
+  showView();
+  if(S.phase === 'intro') renderName();
+  else if(S.phase !== 'end'){ draw(); renderSide(); }
+  renderEnd(); renderPills();
+}
 
 // ---------- effects ----------
 let ac = null;
@@ -727,11 +754,11 @@ function answer(k, left){
   renderSide();
 }
 
-// ---------- end music: Dhono Dhanno Pushpo Bhora (instrumental), fades in ----------
+// ---------- music on the leaderboard: Dhono Dhanno Pushpo Bhora (instrumental), fades in ----------
 const music = new Audio('assets/victory-music.mp3');
 music.preload = 'auto';
-music.addEventListener('error', () => { $('mute').hidden = true; });
 let fadeT = null, musicOn = true;
+try { musicOn = localStorage.getItem('flag-sound') !== 'off'; } catch(e) {}
 function fadeTo(target, ms, done){
   clearInterval(fadeT);
   const v0 = music.volume, t0 = performance.now();
@@ -747,29 +774,7 @@ function musicIn(){
 }
 function musicOut(ms = 900){ fadeTo(0, ms, () => music.pause()); }
 
-// ---------- documentary: plays when the game ends, then the music fades in ----------
-const docv = $('docv');
-let docOK = true, docFromEnd = false;
-function celebrate(){ musicIn(); confetti(220); setTimeout(() => confetti(160), 700); }
-function openDoc(fromEnd){
-  docFromEnd = fromEnd;
-  $('dskip').textContent = fromEnd ? 'Close' : 'Skip to my result';
-  if(fromEnd) musicOut(400);
-  $('docm').hidden = false;
-  try { docv.currentTime = 0; const p = docv.play(); if(p) p.catch(() => {}); } catch(e) {}
-  $('dskip').focus();
-}
-function closeDoc(){
-  if($('docm').hidden) return;
-  docv.pause(); $('docm').hidden = true;
-  if(docFromEnd) musicIn(); else celebrate();
-}
-docv.addEventListener('ended', closeDoc);
-docv.addEventListener('error', () => { docOK = false; closeDoc(); if(S) renderSide(); });
-$('dskip').addEventListener('click', closeDoc);
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('docm').hidden) closeDoc(); });
-
-// ---------- story badge (1080 x 1920) ----------
+// ---------- the picture to share: story size, 1080 x 1920 ----------
 const BW = 1080, BH = 1920;
 let badgeBlob = null, badgeUrl = null;
 const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
@@ -792,22 +797,19 @@ async function drawBadge(name){
   // header
   if(logo){ const h = 92; x.drawImage(logo, 80, 150, h*logo.naturalWidth/logo.naturalHeight, h); }
   if(cse) x.drawImage(cse, BW - 80 - 104, 144, 104, 104);
-  // waving flag on a pole
-  const fw = 720, fh = 432, fx = 200, fy = 330;
-  x.fillStyle = '#d6d6d6'; rr(x, fx - 22, fy - 40, 16, 600, 8); x.fill();
-  x.fillStyle = '#ffffff'; x.globalAlpha = .5; x.fillRect(fx - 20, fy - 40, 5, 600); x.globalAlpha = 1;
-  x.fillStyle = '#f57c48'; x.beginPath(); x.arc(fx - 14, fy - 48, 18, 0, 7); x.fill();
-  const src = document.createElement('canvas'); src.width = fw; src.height = fh;
-  { const s = src.getContext('2d'); s.fillStyle = GOOD.g; s.fillRect(0, 0, fw, fh); s.fillStyle = GOOD.r; s.beginPath(); s.arc(fw*0.45, fh/2, fw*0.2, 0, 7); s.fill(); }
-  x.save(); x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = 40; x.shadowOffsetY = 24;
-  for(let i = 0; i < fw; i += 3){
-    const k = i/fw, ph = k*2*Math.PI*1.3 - 0.6, off = 22*Math.sin(ph)*k;
-    x.drawImage(src, i, 0, 3, fh, fx + i, fy + off, 3.6, fh);
-  }
-  x.restore();
-  for(let i = 0; i < fw; i += 3){
-    const k = i/fw, ph = k*2*Math.PI*1.3 - 0.6, off = 22*Math.sin(ph)*k, sh = Math.cos(ph)*k*.2;
-    x.fillStyle = sh > 0 ? `rgba(255,255,255,${sh*.55})` : `rgba(0,0,0,${-sh})`; x.fillRect(fx + i, fy + off, 3.6, fh);
+  // pixel scene: the character of their place on the podium (Juro from 4th on), with the flag and the jet
+  {
+    const px = 14, W = 78, Hp = 41, c2 = document.createElement('canvas'), a = c2.getContext('2d');
+    const place = player && player.rank >= 1 && player.rank <= 3 ? player.rank - 1 : 0, first = !!player && player.rank === 1;
+    c2.width = W; c2.height = Hp;
+    for(let i = 0; i < 46; i++){ a.fillStyle = i % 3 ? '#8a5a41' : '#ffe2cc'; a.fillRect((i*37) % W, (i*23) % (Hp - 8), 1, 1); }
+    for(const [X, Y, col] of [[12, 22, '#ffcf4a'], [66, 24, '#f42a41']]) for(let i = 0; i < 12; i++){ const t = i/12*Math.PI*2; a.fillStyle = i % 3 ? col : '#ffffff'; a.fillRect(Math.round(X + Math.cos(t)*5), Math.round(Y + Math.sin(t)*5), 1, 1); }
+    drawJet(a, 12, 4);
+    a.fillStyle = '#ffcf4a'; a.fillRect(22, Hp - 3, 34, 1); a.fillStyle = '#7a3a17'; a.fillRect(23, Hp - 2, 32, 2);
+    pixelFlag(a, 47, Hp - 22, 5);
+    a.drawImage(FIGURES[place].open, 30, Hp - 23);
+    if(first) a.drawImage(CROWN_IMG, 35, Hp - 26);
+    x.imageSmoothingEnabled = false; x.drawImage(c2, (BW - W*px)/2, 226, W*px, Hp*px); x.imageSmoothingEnabled = true;
   }
   // greeting + game name
   x.textAlign = 'center';
@@ -816,7 +818,7 @@ async function drawBadge(name){
   x.fillStyle = '#9b9b9b'; x.font = '400 28px "Inter Tight", sans-serif'; x.fillText('16 December 2026  |  55 years of freedom', 540, 1035);
   // name card
   rr(x, 80, 1070, BW - 160, 230, 28); x.fillStyle = 'rgba(255,255,255,0.05)'; x.fill(); x.strokeStyle = 'rgba(245,124,72,0.6)'; x.lineWidth = 3; x.stroke();
-  x.fillStyle = '#9b9b9b'; x.font = '400 30px "Inter Tight", sans-serif'; x.fillText('This badge is awarded to', 540, 1128);
+  x.fillStyle = '#9b9b9b'; x.font = '400 30px "Inter Tight", sans-serif'; x.fillText(player && player.rank ? `Number ${player.rank} on the leaderboard` : 'Flag debugger', 540, 1128);
   let nm = (name || 'Flag Debugger').trim(), size = 76;
   x.font = `400 ${size}px Michroma, sans-serif`;
   while(x.measureText(nm).width > BW - 240 && size > 34){ size -= 4; x.font = `400 ${size}px Michroma, sans-serif`; }
@@ -855,45 +857,36 @@ async function drawBadge(name){
   x.fillStyle = '#f57c48'; x.fillRect(0, BH - 14, BW, 14);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
-function badgeName(){ return (S.player ? S.player.name : ($('bname').value || (player && player.name) || '')).trim(); }
-let badgeTimer = null;
-async function refreshBadge(){
-  $('bmsg').textContent = 'Drawing your badge...';
-  badgeBlob = await drawBadge(badgeName());
+// Phones hand the picture to their own share menu (Instagram, Facebook, ...), which is the only way a
+// website can: neither app takes a picture from a link. Elsewhere it's saved, to upload from there.
+const shareFile = () => new File([badgeBlob], 'know-your-flag-result.png', {type: 'image/png'});
+const canShare = () => { try { return !!badgeBlob && !!navigator.canShare && navigator.canShare({files: [shareFile()]}); } catch(e) { return false; } };
+async function openShare(){
+  badgeBlob = null;
+  $('bshare').hidden = true; $('bsave').disabled = true; $('bsave').textContent = 'Save image';
+  $('bmsg').textContent = 'Drawing your picture...';
+  $('badgeImg').removeAttribute('src');
+  $('modal').hidden = false; $('bclose').focus();
+  badgeBlob = await drawBadge(S.player ? S.player.name : '');
   if(badgeUrl) URL.revokeObjectURL(badgeUrl);
   badgeUrl = URL.createObjectURL(badgeBlob);
   $('badgeImg').src = badgeUrl;
-  $('bmsg').textContent = (framed && !dl) ? 'Press and hold the image (or right-click it) to save it.' : 'Story size, 1080 x 1920. Ready for Instagram or Facebook stories.';
+  const direct = canShare();
+  $('bshare').hidden = !direct; $('bsave').disabled = false; $('bsave').classList.toggle('go', !direct);
+  $('bmsg').textContent = direct ? 'Pick Instagram or Facebook in the menu that opens.'
+    : 'Save the image, then post it on Facebook or Instagram. On a phone you can also press and hold it.';
 }
-function openBadge(){
-  $('bnameWrap').hidden = !!S.player;
-  if(!$('bname').value && player) $('bname').value = player.name || '';
-  $('bsave').hidden = framed && !dl;
-  $('bsave').textContent = 'Save badge'; $('bsave').disabled = false;
-  $('modal').hidden = false; refreshBadge(); $('bclose').focus();
-}
-function saveBadge(){
-  if(!badgeBlob) return;
-  const file = 'jukti-know-your-flag-badge.png', btn = $('bsave');
-  if(dl){
-    dl.save({filename: file, data: badgeBlob}).then(() => { btn.textContent = 'Badge saved'; }, err => {
-      if(err && err.code === 'declined') btn.textContent = 'Save badge';
-      else if(err && err.code === 'rate_limited') btn.textContent = 'Try again in a moment';
-      else { btn.hidden = true; $('bmsg').textContent = 'Press and hold the image (or right-click it) to save it.'; }
-    });
-    return;
-  }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(badgeBlob); a.download = file; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000); btn.textContent = 'Badge saved';
-}
-$('bname').addEventListener('input', () => { clearTimeout(badgeTimer); badgeTimer = setTimeout(refreshBadge, 350); });
-$('bsave').addEventListener('click', saveBadge);
+$('bshare').addEventListener('click', async () => {
+  try { await navigator.share({files: [shareFile()]}); }
+  catch(e) { if(e.name !== 'AbortError') $('bmsg').textContent = 'The share menu did not open. Save the image and post it from your photos.'; }
+});
+$('bsave').addEventListener('click', () => {
+  const a = document.createElement('a'); a.href = badgeUrl; a.download = 'know-your-flag-result.png'; a.click();
+  $('bsave').textContent = 'Saved';
+});
 $('bclose').addEventListener('click', () => { $('modal').hidden = true; });
 $('modal').addEventListener('click', e => { if(e.target === $('modal')) $('modal').hidden = true; });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('modal').hidden) $('modal').hidden = true; });
-// in the Claude artifact viewer, saving goes through the downloads capability; on your own site, a normal download
-let dl = null;
-try { const p = window.claude?.use?.('downloads'); if(p) p.then(d => { dl = d; if(S) renderSide(); }, () => {}); } catch(e) {}
 
 // ---------- the player, runs and scores (served by the site, see src/app/know-your-flag) ----------
 // Answers {ok, status, data}; status 0 when the site can't be reached.
@@ -910,14 +903,22 @@ async function whoami(){
   player = undefined; if(S) render();
   const r = await api('player');
   player = r.ok ? r.data.player : false;
+  if(S && S.phase === 'intro' && player && player.status === 'finished') recall();
   if(S) render();
   renderBoard();
+}
+/** Back after playing: the result kept on this device, so it can still be shared. */
+function recall(){
+  try {
+    const k = JSON.parse(localStorage.getItem('flag-result'));
+    if(k && k.key === player.key) S = {...fresh(), phase: 'end', scores: k.scores, quiz: {pts: k.quiz, i: 4, answered: true}, penalty: k.penalty, save: 'saved', player: {name: player.name}};
+  } catch(e) {}
 }
 let starting = false;
 async function begin(){
   if(starting || !mayPlay()) return;
   const name = player.status === 'new' ? $('uname').value : player.name;
-  starting = true; problem = ''; renderSide();
+  starting = true; problem = ''; renderName();
   const r = await api('start', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name})});
   starting = false;
   if(!r.ok){
@@ -934,42 +935,53 @@ async function begin(){
   if(document.activeElement) document.activeElement.blur();
   setupLevel(); beep(660); render();
 }
-$('who').addEventListener('submit', e => { e.preventDefault(); begin(); });
-$('uname').addEventListener('input', () => { if(problem){ problem = ''; renderSide(); } });
+$('who').addEventListener('submit', e => { e.preventDefault(); if(player === false) whoami(); else begin(); });
+$('uname').addEventListener('input', () => { if(problem){ problem = ''; renderName(); } });
 async function submitScore(){
   const run = S;
   if(!run.runId || run.save === 'saving' || run.save === 'saved') return;
-  run.save = 'saving'; renderSide();
+  run.save = 'saving'; renderEnd();
   const r = await api('score', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
     run: run.runId, levels: run.scores, quiz: run.quiz.pts, away: run.away, awaySeconds: Math.round(run.awayMs/1000), penalty: run.penalty})});
   run.save = r.ok ? 'saved' : r.status === 410 ? 'ended' : r.status === 422 ? 'rejected' : 'failed';
-  if(r.ok) player = r.data.player;
-  run.term.push(r.ok ? ['ok', 'PASS  score saved to the scoreboard'] : ['bad', run.save === 'failed' ? 'ERR   score not saved, press Retry' : 'ERR   run not accepted']);
-  renderSide();
+  if(r.ok){
+    player = r.data.player; freshUntil = Date.now() + 15000;
+    try { localStorage.setItem('flag-result', JSON.stringify({key: player.key, scores: run.scores, quiz: run.quiz.pts, penalty: run.penalty})); } catch(e) {}
+  }
+  renderEnd();
   loadBoard();
 }
 
-// ---------- live scoreboard: asks again every 5 seconds while the page is on screen ----------
-let scores = null, boardHTML = '';
+// ---------- live leaderboard: asks again every 5 seconds while it's on screen ----------
+let scores = null, rowsHTML = '', podiumHTML = '';
+// Just after saving, skip the copy the scoreboard is cached in, so players see themselves at once.
+let freshUntil = 0;
 const clockTime = s => s < 3600 ? `${Math.floor(s/60)}:${String(s%60).padStart(2, '0')}` : '60:00+';
 function renderBoard(){
   if(!scores) return;
-  const me = player ? player.key : undefined;
-  const html = scores.top.length
-    ? `<table><thead><tr><th>#</th><th>Player</th><th class="num">Points</th><th class="num">Time</th></tr></thead><tbody>${scores.top.map(t =>
-      `<tr class="${t.rank <= 3 ? 'top' : ''}${t.key === me ? ' me' : ''}"><td>${t.rank}</td><td>${esc(t.name)}${t.key === me ? ' (you)' : ''}</td><td class="num pts">${t.total}</td><td class="num">${clockTime(t.seconds)}</td></tr>`).join('')}</tbody></table>`
-    : '<p>No scores yet. Be the first on the board.</p>';
-  if(html !== boardHTML){ boardHTML = html; $('rows').innerHTML = html; }
+  const me = player ? player.key : undefined, you = t => t.key === me ? ' (you)' : '';
+  const first = [0, 1, 2].map(i => scores.top[i]), rest = scores.top.slice(3);
+  const podium = first.map((t, i) => t
+    ? `<li class="${t.key === me ? 'me' : ''}"><b>${esc(t.name)}${you(t)}</b><em>${t.total}</em><small>${clockTime(t.seconds)}</small></li>`
+    : `<li class="empty"><b>${i ? 'Still open' : 'Be the first'}</b></li>`).join('');
+  if(podium !== podiumHTML){ podiumHTML = podium; $('podium').innerHTML = podium; }
+  const rows = rest.length
+    ? `<table><thead><tr><th>#</th><th>Player</th><th class="num">Points</th><th class="num">Time</th></tr></thead><tbody>${rest.map((t, i) =>
+      `<tr class="${t.key === me ? 'me' : ''}" style="--i:${Math.min(i, 14)}"><td>${t.rank}</td><td>${esc(t.name)}${you(t)}</td><td class="num pts">${t.total}</td><td class="num">${clockTime(t.seconds)}</td></tr>`).join('')}</tbody></table>`
+    : '<p>Everyone from 4th place on is listed here.</p>';
+  if(rows !== rowsHTML){ rowsHTML = rows; $('rows').innerHTML = rows; }
   $('players').textContent = `${scores.players} ${scores.players === 1 ? 'player' : 'players'}`;
-  const outside = !!player && player.rank && !scores.top.some(t => t.key === me);
-  $('mine').hidden = !outside;
-  if(outside) $('mine').textContent = `You: number ${player.rank} with ${player.total} points`;
+  const low = !!player && player.rank > 3, locked = !!player && player.status === 'locked';
+  $('mine').hidden = !low && !locked;
+  $('mine').textContent = locked ? `You have already used your try, ${player.name}.` : low ? `You: number ${player.rank} with ${player.total} points` : '';
+  stageShow(first.map(t => t && t.key));
 }
 async function loadBoard(){
-  const r = await api('scoreboard');
+  if(document.body.dataset.view !== 'board' || (S && S.save === 'saving')) return;
+  const r = await api('scoreboard' + (Date.now() < freshUntil ? `?t=${Date.now()}` : ''));
   $('liveDot').classList.toggle('off', !r.ok);
   if(r.ok){ scores = r.data; renderBoard(); }
-  else if(!scores) $('rows').innerHTML = '<p>The scoreboard is not available right now. Trying again...</p>';
+  else if(!scores) $('rows').innerHTML = '<p>The leaderboard is not available right now. Trying again...</p>';
 }
 setInterval(() => { if(!document.hidden) loadBoard(); }, 5000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) loadBoard(); });
@@ -977,16 +989,14 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) loadB
 // ---------- actions ----------
 function act(a){
   if(a === 'mute'){
-    musicOn = !musicOn;
-    const m = $('mute'); m.textContent = musicOn ? 'Music: on' : 'Music: off'; m.setAttribute('aria-pressed', musicOn);
+    musicOn = !musicOn; soundLevel();
+    try { localStorage.setItem('flag-sound', musicOn ? 'on' : 'off'); } catch(e) {}
+    renderEnd();
     if(musicOn){ const p = music.play(); if(p) p.catch(() => {}); fadeTo(0.85, 1500); } else musicOut(600);
     return;
   }
-  if(a === 'whoami'){ whoami(); return; }
+  if(a === 'board' || a === 'name'){ wantBoard = a === 'board'; render(); return; }
   if(a === 'retry'){ submitScore(); return; }
-  if(a === 'start'){
-    begin(); return;
-  }
   if(a === 'commit'){
     if(S.phase !== 'play' || S.revealed || (LV[S.lvl].id === 'colour' && !(S.st.g && S.st.rc))) return;
     const r = score(), acc = r.s, secs = S.secs || (performance.now() - S.t0)/1000;
@@ -1013,24 +1023,14 @@ function act(a){
   if(a === 'qnext'){
     if(S.quiz.i < 4){ S.quiz.i++; showQ(); return; }
     S.phase = 'end';
-    const t = total();
-    S.term.push(['p', '$ git commit -m "fix: respect the flag"'], ['ok', `[main 1971] ${t} points, rank: ${rank()}`]);
-    if(S.away) S.term.push([S.away >= AWAY_FLAG ? 'bad' : 'm', `fair play: left the tab ${S.away}x, -${S.penalty} points${S.away >= AWAY_FLAG ? ', run flagged for review' : ''}`]);
-    S.term.push(['m', '55 years of Victory. Happy Victory Day!']);
     [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .5, 'sine', .07), i*110));
-    render();
-    if(docOK) openDoc(false); else celebrate();
+    scores = null;
     submitScore();
+    render();
+    musicIn();
     return;
   }
-  if(a === 'doc'){ openDoc(true); return; }
-  if(a === 'copy'){
-    const txt = `I scored ${total()} points (${rank()}) on Know Your Flag by JUKTI, Club of CSE, IUB. Can you draw the flag of Bangladesh to spec? Happy Victory Day! www.juktiverse.com`;
-    const btn = $('copyBtn');
-    navigator.clipboard.writeText(txt).then(() => { btn.textContent = 'Copied'; }, () => { btn.textContent = 'Copy failed'; });
-    return;
-  }
-  if(a === 'badge') openBadge();
+  if(a === 'share') openShare();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if(b && !b.disabled) return act(b.dataset.a);
@@ -1102,26 +1102,216 @@ window.addEventListener('focus', cameBack);
   if(guarded() && !(e.target.closest && e.target.closest('input'))) e.preventDefault();
 }));
 
-// ---------- waving flag on the end screen ----------
-const cv = $('wave'), cx2 = cv.getContext('2d'), src = document.createElement('canvas');
-src.width = 700; src.height = 420;
-{ const c = src.getContext('2d'); c.fillStyle = GOOD.g; c.fillRect(0, 0, 700, 420); c.fillStyle = GOOD.r; c.beginPath(); c.arc(315, 210, 140, 0, Math.PI*2); c.fill(); }
-function waveFrame(time){
-  if(S && S.phase === 'end'){
-    const t = still ? 0 : time/1000, A = still ? 0 : 20;
-    cx2.clearRect(0, 0, cv.width, cv.height);
-    cx2.fillStyle = '#cfcfcf'; cx2.fillRect(50, 40, 12, 520); cx2.fillStyle = '#f57c48'; cx2.beginPath(); cx2.arc(56, 36, 13, 0, 7); cx2.fill();
-    for(let x = 0; x < 700; x += 4){
-      const k = x/700, ph = k*2*Math.PI*1.4 - t*3, off = A*Math.sin(ph)*k;
-      cx2.drawImage(src, x, 0, 4, 420, 62 + x, 70 + off, 4.6, 420);
-      const sh = Math.cos(ph)*k*.18;
-      cx2.fillStyle = sh > 0 ? `rgba(255,255,255,${sh*.5})` : `rgba(0,0,0,${-sh})`;
-      cx2.fillRect(62 + x, 70 + off, 4.6, 420);
-    }
-  }
-  requestAnimationFrame(waveFrame);
+// ---------- the podium: pixel art, drawn small and scaled up ----------
+// 1st is Juro, the JUKTI mascot; 2nd a Bengal tiger; 3rd a doel, the national bird. One letter per pixel.
+const ART = [
+  {pal: {W:'#f4f1ee', s:'#b8b0aa', O:'#f9a25f', K:'#15110f', E:'#ffffff'}, px: [
+    '..................','...WWWWWWWWWWWW...','..WWWWWWWWWWWWWW..','..WOOOOOOOOOOOOW..','..WOKKKKKKKKKKOW..',
+    '.OWOKKKKKKKKKKOWO.','.OWOKKEKKKKEKKOWO.','.OWOKKEKKKKEKKOWO.','.OWOKKEKKKKEKKOWO.','..WOKKKKKKKKKKOW..',
+    '..WOOOOOOOOOOOOW..','..WWWWWWWWWWWWWW..','...sWWWWWWWWWWs...','......sKKKKs......','....WWWWWWWWWW....',
+    '...WWWWOOOOWWWW...','..WW.WWWWWWWW.WW..','..ss.WWWWWWWW.ss..','.....WW....WW.....','....sss....sss....']},
+  {pal: {T:'#f58a2c', P:'#ffc2a3', K:'#2a1710', W:'#fff3e2', E:'#1b0f0a', N:'#e0526a'}, px: [
+    '...TT........TT...','..TPPT......TPPT..','..TPTTTTTTTTTTPT..','..TTTTKTKKTKTTTT..','.TTTTTKTKKTKTTTTT.',
+    '.KTTTTTTTTTTTTTTK.','.TTTEETTTTTTEETTT.','.KTTEETTTTTTEETTK.','.TTTTTTWNNWTTTTTT.','.KTWWWWWNNWWWWWTK.',
+    '..TWWWWKWWKWWWWT..','..TTWWWWKKWWWWTT..','...TTTWWWWWWTTT...','....TKTTTTTTKT....','...TTTWWWWWWTTT...',
+    '..TTKTWWWWWWTKTT..','..WW.TWWWWWWT.WW..','.....KTTTTTTK.....','.....TT....TT.....','....WWW....WWW....']},
+  {pal: {K:'#3d4a7d', W:'#f6f6fb', E:'#ffffff', P:'#10131f', B:'#10131f', D:'#8d93ab'}, px: [
+    '......KKKKKK......','....KKKKKKKKKK..KW','...KKKKKKKKKKKK.KW','...KKEEKKKKEEKK.KW','...KKEPKKKKPEKK.KW',
+    '...KKEEKBBKEEKK.KW','...KKKKBBBBKKKK.KW','...KKKKKBBKKKKK.KW','....KKKKKKKKKK....','...KKKKKKKKKKKK.KW',
+    '..KKKWWWWWWWWKKKKW','.KKWKWWWWWWWWKWKK.','.KWWKWWWWWWWWKWWK.','.KWWKWWWWWWWWKWWK.','..KWKWWWWWWWWKWK..',
+    '...KKWWWWWWWWKK...','.....WWWWWWWW.....','......WWWWWW......','......DD..DD......','.....DDD..DDD.....']}
+];
+const BLINK = [{E:'K'}, {E:'T'}, {E:'K', P:'K'}]; // eyes closed: which letters turn into which
+const CROWN = ['Y..YY..Y','YY.YY.YY','YYYYYYYY','YRYYYYRY'], CROWN_PAL = {Y:'#ffcf4a', R:'#f42a41'};
+const DIGIT = ['.X.XX..X..X.XXX', 'XXX..XXXXX..XXX', 'XXX..XXXX..XXXX'];
+const STEP = [{h:26, top:'#ffcf4a', face:'#7a3a17', mark:'#ffcf4a'}, {h:18, top:'#cfd6de', face:'#4a2a1c', mark:'#cfd6de'}, {h:12, top:'#d98a52', face:'#38211a', mark:'#d98a52'}];
+const FALL = [1200, 850, 500], RISE = [700, 350, 0]; // when each block and character makes its entrance (ms)
+const SW = 18, SH = 20, STAGE_H = 78, CONFETTI = ['#00a878', '#f42a41', '#f57c48', '#ffffff', '#ffcf4a'];
+function pixels(art, pal, swap = {}){
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = art[0].length; c.height = art.length;
+  art.forEach((row, j) => [...row].forEach((ch, i) => { if(ch !== '.'){ x.fillStyle = pal[swap[ch] || ch]; x.fillRect(i, j, 1, 1); } }));
+  return c;
 }
-requestAnimationFrame(waveFrame);
+function shadowOf(c){
+  const o = document.createElement('canvas'), x = o.getContext('2d');
+  o.width = c.width; o.height = c.height; x.drawImage(c, 0, 0);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = '#33251e'; x.fillRect(0, 0, o.width, o.height);
+  return o;
+}
+const FIGURES = ART.map((a, i) => { const open = pixels(a.px, a.pal); return {open, shut: pixels(a.px, a.pal, BLINK[i]), shadow: shadowOf(open)}; });
+const CROWN_IMG = pixels(CROWN, CROWN_PAL);
+// Half the height of the red circle, column by column from the pole, for each flag width used.
+const CIRCLE = {10: [0,0,0,1,2,2,1], 13: [0,0,0,1,2,2,2,1], 20: [0,0,0,0,0,2,3,4,4,4,4,3,2]};
+/** A waving flag, its pole's top at (X, Y); dir -1 flies to the left. */
+function pixelFlag(x, X, Y, beat, w = 13, h = 8, dir = 1, pole = 17){
+  x.fillStyle = '#d6d6d6'; x.fillRect(X, Y, 1, pole);
+  for(let i = 0; i < w; i++){
+    const dy = i > 2 && (i + beat) % 14 > 6 ? 1 : 0, half = CIRCLE[w][i] || 0, at = X + dir*(i + 1);
+    x.fillStyle = '#007a5a'; x.fillRect(at, Y + dy, 1, h);
+    if(half){ x.fillStyle = '#f42a41'; x.fillRect(at, Y + h/2 - half + dy, 1, half*2); }
+  }
+}
+const JET = pixels([
+  '..G.......................','..GG......................','..GGG.......CCC...........','G.GGGG....CCCCCCG.........',
+  'GGGGGGGGGGGGGGGGGGGGGG....','GGGGGNNGGGGGGGGGGGGGGGGGGG','.DDDDNRDDDDDDDDDDDDDDD....','.....DDDDDDDD.............','......DDDDD...............'],
+  {G:'#b4bec9', D:'#6f7b88', C:'#7fd0ff', N:'#00a878', R:'#f42a41'});
+const JET_Y = 6, JET_LEN = 20 + 8 + 26, JET_FIRST = 2500, JET_REST = 11000; // towed flag, rope, jet (px); waits (ms)
+const jetTime = W => 2600 + W*12; // how long a pass takes
+function drawJet(x, left, tick){
+  const bob = still ? 0 : [0, 0, 1, 1][(tick >> 2) % 4], y = JET_Y + bob, nose = left + 28;
+  pixelFlag(x, left + 20, y - 2, tick, 20, 12, -1, 12);
+  x.fillStyle = '#d6d6d6'; for(let i = 1; i < 8; i++) x.fillRect(left + 20 + i, y + 4, 1, 1);
+  x.drawImage(JET, nose, y);
+  const f = still ? 2 : 2 + tick % 3;
+  x.fillStyle = '#ffcf4a'; x.fillRect(nose - f, y + 4, f, 2); x.fillStyle = '#f57c48'; x.fillRect(nose - f - 1, y + 5, 2, 1);
+}
+// ---------- the podium's sounds, made here rather than loaded ----------
+// They all go through one volume knob, so the Sound button silences even a jet in mid-air.
+let sfx = null, noise = null;
+const soundWanted = () => musicOn && !document.hidden && document.body.dataset.view === 'board' && $('modal').hidden;
+function soundLevel(){ if(sfx) sfx.gain.setTargetAtTime(soundWanted() ? 1 : 0, ac.currentTime, .04); }
+/** Ready to play? Browsers keep sound off until the first tap or key press on the page. */
+function sounds(){
+  if(!ac || ac.state !== 'running' || !soundWanted()) return false;
+  if(!sfx){
+    sfx = ac.createGain(); sfx.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate);
+    const d = noise.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+  }
+  return true;
+}
+['click', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === 'suspended') ac.resume(); } catch(e) {}
+}, true));
+/** A sound that fades out: plays `source` through `nodes`. */
+function voice(source, level, at, secs, ...nodes){
+  const g = ac.createGain();
+  g.gain.setValueAtTime(level, at); g.gain.exponentialRampToValueAtTime(.0001, at + secs);
+  [source, ...nodes, g, sfx].reduce((a, b) => a.connect(b));
+  source.start(at); source.stop(at + secs);
+}
+function note(f, secs, wait = 0, level = .05, type = 'square'){
+  if(!sounds()) return;
+  const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
+  voice(o, level, ac.currentTime + wait, secs);
+}
+function thud(f){
+  if(!sounds()) return;
+  const o = ac.createOscillator(), t = ac.currentTime; o.type = 'triangle';
+  o.frequency.setValueAtTime(f*2, t); o.frequency.exponentialRampToValueAtTime(f, t + .12);
+  voice(o, .3, t, .22);
+}
+function hiss(){ const n = ac.createBufferSource(); n.buffer = noise; n.loop = true; return n; }
+function crackle(){
+  if(!sounds()) return;
+  const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = rnd(900, 2200); f.Q.value = .8;
+  voice(hiss(), .09, ac.currentTime, .3, f);
+}
+function fanfare(){ [[523, 0], [523, .12], [523, .24], [659, .36], [784, .54], [659, .72], [1047, .86]].forEach(([f, at], i) => { note(f, i === 6 ? .7 : .17, at, .055); note(f/2, i === 6 ? .7 : .17, at, .06, 'triangle'); }); }
+/** Roars past from left to right: the pitch falls once it's overhead. */
+function jetSound(secs){
+  if(!sounds()) return;
+  const t = ac.currentTime, n = hiss(), f = ac.createBiquadFilter(), o = ac.createOscillator(), low = ac.createBiquadFilter(), g = ac.createGain();
+  f.type = 'bandpass'; f.Q.value = .7;
+  f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(1900, t + secs*.48); f.frequency.exponentialRampToValueAtTime(320, t + secs);
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(120, t); o.frequency.setValueAtTime(120, t + secs*.42); o.frequency.exponentialRampToValueAtTime(62, t + secs*.7);
+  low.type = 'lowpass'; low.frequency.value = 260;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.34, t + secs*.5); g.gain.exponentialRampToValueAtTime(.0001, t + secs);
+  n.connect(f).connect(g); o.connect(low).connect(g);
+  if(ac.createStereoPanner){ const p = ac.createStereoPanner(); p.pan.setValueAtTime(-.9, t); p.pan.linearRampToValueAtTime(.9, t + secs); g.connect(p).connect(sfx); } else g.connect(sfx);
+  n.start(t); o.start(t); n.stop(t + secs); o.stop(t + secs);
+}
+document.addEventListener('visibilitychange', soundLevel);
+
+const stage = $('stage'), sx = stage.getContext('2d'), hero = $('hero'), hx = hero.getContext('2d');
+let slots = [], stageT0 = 0, bits = [], nextBurst = 0, lastTick = 0, stars = [], cues = [], jetAt = 0, jetHeard = false;
+function stageReset(){ slots = []; bits = []; cues = []; jetHeard = false; stageT0 = 0; podiumHTML = rowsHTML = ''; $('rows').classList.add('in'); }
+// The three players' keys (or nothing for a free place). Whoever is new to a place drops in again.
+function stageShow(keys){
+  const now = performance.now();
+  if(!stageT0){
+    stageT0 = now; nextBurst = now + 1900; jetAt = now + JET_FIRST;
+    RISE.forEach((ms, i) => cues.push([now + ms + 60, () => thud(70 + i*12)]));
+    keys.forEach((key, i) => { if(key) cues.push([now + FALL[i] + 310, () => note([784, 659, 523][i], .16)]); });
+    cues.push([now + FALL[0] + 520, fanfare]);
+    slots = keys.map((key, i) => ({key, at: now + FALL[i]}));
+    setTimeout(() => $('rows').classList.remove('in'), 3500);
+  } else keys.forEach((key, i) => { if(slots[i].key !== key){ slots[i] = {key, at: now}; if(key){ burst(now); cues.push([now + 310, () => note([784, 659, 523][i], .16)]); } } });
+  if(still) drawStage(now + 1e5);
+}
+function stageFit(){
+  const w = stage.clientWidth, k = clamp(Math.round(w/150), 4, 5), W = Math.max(60, Math.ceil(w/k));
+  if(stage.width === W && stage.height === STAGE_H) return k;
+  stage.width = W; stage.height = STAGE_H; stage.style.height = STAGE_H*k + 'px';
+  stars = Array.from({length: Math.round(W/4)}, () => [Math.floor(rnd(0, W)), Math.floor(rnd(1, STAGE_H - 26)), Math.random()*9 | 0]);
+  return k;
+}
+const gapOf = W => Math.min(Math.floor(W/3), 34);
+function burst(now){
+  nextBurst = now + rnd(1400, 2600);
+  crackle();
+  const X = rnd(.12, .88)*stage.width, Y = rnd(6, 20), c = CONFETTI[Math.random()*CONFETTI.length | 0];
+  for(let i = 0; i < 22; i++){ const a = i/22*Math.PI*2, v = rnd(.5, 1.25); bits.push({x: X, y: Y, vx: Math.cos(a)*v, vy: Math.sin(a)*v - .25, c: i % 3 ? c : '#ffffff', life: rnd(14, 26)}); }
+}
+function drawStage(now){
+  const k = stageFit(), W = stage.width, mid = Math.floor(W/2), gap = gapOf(W), t = now - stageT0, tick = Math.floor(now/120), ground = STAGE_H - 4;
+  $('podium').style.maxWidth = gap*3*k + 'px';
+  ['#0b0706', '#120a07', '#1c0e08', '#2a1409', '#3b1a0a'].forEach((c, i) => { sx.fillStyle = c; sx.fillRect(0, i*16, W, 16); });
+  for(const [x, y, n] of stars){ sx.fillStyle = still || (tick + n*3) % 18 < 14 ? '#6d4a38' : '#ffe2cc'; sx.fillRect(x, y, 1, 1); }
+  for(const b of bits){ sx.fillStyle = b.c; sx.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); }
+  sx.fillStyle = '#c84a1a'; sx.fillRect(0, ground, W, 1); sx.fillStyle = '#1a0d08'; sx.fillRect(0, ground + 1, W, 3);
+  [2, 1, 0].forEach(i => {
+    const p = STEP[i], cx = mid + [0, -gap, gap][i], bw = gap - 4, up = clamp((t - RISE[i])/420, 0, 1), h = Math.round(p.h*up);
+    if(!h) return;
+    const x = cx - (bw >> 1), y = ground - h;
+    sx.fillStyle = p.face; sx.fillRect(x, y, bw, h);
+    sx.fillStyle = p.top; sx.fillRect(x - 1, y, bw + 2, 2);
+    sx.fillStyle = 'rgba(0,0,0,.28)'; sx.fillRect(x + bw - 3, y + 2, 3, h - 2);
+    if(up === 1){ sx.fillStyle = p.mark; [...DIGIT[i]].forEach((c, n) => { if(c === 'X') sx.fillRect(cx - 2 + n%3, y + 4 + Math.floor(n/3), 1, 1); }); }
+    const slot = slots[i];
+    if(!slot || now < slot.at) return;
+    const f = FIGURES[i], X = cx - SW/2, floor = y - SH;
+    if(!slot.key){ sx.drawImage(f.shadow, X, floor); return; }
+    // Drops in, bounces twice, then hops to a beat of his own.
+    const q = clamp((now - slot.at)/700, 0, 1);
+    const fall = q < .45 ? 1 - (q/.45)**2 : q < .75 ? .16*(1 - ((q - .6)/.15)**2) : q < 1 ? .05*(1 - ((q - .875)/.125)**2) : 0;
+    const hop = q < 1 || still ? 0 : [0, 0, 1, 2, 1, 0, 0, 0][(tick + i*3) % 8] * (i ? (Math.floor((tick + i*3)/8) % 2) : 1);
+    const Y = Math.round(floor - fall*(floor + SH) - hop), blink = !still && (tick + i*11) % 31 < 2;
+    const beat = still ? 0 : tick + i*5;
+    if(i === 0) pixelFlag(sx, X + SW - 1, Y + 1, beat);
+    if(i === 1) pixelFlag(sx, X, Y - 7, beat, 10, 6, 1, 25);
+    if(i === 2) pixelFlag(sx, X + SW - 1, Y - 7, beat, 10, 6, -1, 25);
+    sx.drawImage(blink ? f.shut : f.open, X, Y);
+    if(i === 0) sx.drawImage(CROWN_IMG, cx - 4, Y - 3);
+  });
+  const pass = still ? .5 : (now - jetAt)/jetTime(W);
+  if(pass >= 0 && pass < 1) drawJet(sx, Math.round(-JET_LEN - 6 + pass*(W + JET_LEN + 12)), still ? 0 : tick);
+}
+function drawHero(now){
+  const tick = Math.floor(now/120), hop = still ? 0 : [0, 0, 1, 2, 1, 0, 0, 0][tick % 8];
+  hx.clearRect(0, 0, 34, 27);
+  pixelFlag(hx, 18, 4 - hop, still ? 0 : tick);
+  hx.drawImage(!still && tick % 31 < 2 ? FIGURES[0].shut : FIGURES[0].open, 1, 6 - hop);
+}
+// About 20 frames a second: plenty for pixel art, and light on phones.
+function stageFrame(now){
+  requestAnimationFrame(stageFrame);
+  if(now - lastTick < 48) return;
+  lastTick = now;
+  const v = document.body.dataset.view;
+  if(v === 'name') drawHero(now);
+  soundLevel();
+  if(v !== 'board' || !stageT0) return;
+  cues = cues.filter(([at, play]) => now < at || void play());
+  if(now >= jetAt && !jetHeard){ jetHeard = true; jetSound(jetTime(stage.width)/1000); }
+  if(now > jetAt + jetTime(stage.width)){ jetAt = now + JET_REST; jetHeard = false; }
+  if(!still && now > nextBurst) burst(now);
+  bits = bits.filter(b => b.life-- > 0);
+  for(const b of bits){ b.x += b.vx; b.y += b.vy; b.vy += .05; }
+  drawStage(now);
+}
+if(still){ drawHero(0); addEventListener('resize', () => { if(stageT0) drawStage(performance.now() + 1e5); }); } else requestAnimationFrame(stageFrame);
 
 // ---------- boot ----------
 function start(data){
@@ -1129,12 +1319,11 @@ function start(data){
   S.away = S.away || 0; S.awayMs = S.awayMs || 0; S.penalty = S.penalty || 0;
   if(S.phase === 'play') setupLevel();
   if(S.phase === 'quiz'){ S.phase = 'play'; S.lvl = 4; setupLevel(); }
-  if(!S.term.length) S.term = [['p', 'jukti@cse:~$ ./know-your-flag'], ['m', 'Victory Day edition. 16 December.'], ['bad', 'ERR  4 bugs found in flag.js']];
   render();
 }
-whoami(); loadBoard();
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+whoami(); loadBoard();
 }
 </script>
 </body>

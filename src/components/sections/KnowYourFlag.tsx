@@ -29,7 +29,7 @@ export function KnowYourFlag() {
                 Play the game
               </a>
               <a href={`${FLAG_GAME_PATH}#scoreboard`} className="btn-pill btn-ghost">
-                Live scoreboard
+                Leaderboard
               </a>
             </div>
           </div>

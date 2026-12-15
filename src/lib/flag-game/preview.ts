@@ -8,7 +8,12 @@ import type { FinishedRun, FlagPlayer, FlagScoreboard, StartResult } from "./sco
 type Row = { run: string; device: string; name: string; starts: number; startedAt: number; total: number | null; seconds: number };
 const sample = (name: string, total: number, seconds: number): Row => ({ run: name, device: name, name, starts: 1, startedAt: 0, total, seconds });
 const store = globalThis as typeof globalThis & { flagPreviewRows?: Row[]; flagPreviewAttempts?: number[] };
-const rows = (store.flagPreviewRows ??= [sample("Sample Player One", 702, 148), sample("Sample Player Two", 540, 203)]);
+const rows = (store.flagPreviewRows ??= [
+  sample("Sample Player One", 702, 148),
+  sample("নমুনা খেলোয়াড়", 655, 171),
+  sample("A_very_long_username_24c", 610, 190),
+  ...[540, 488, 431, 377, 302, 215].map((points, i) => sample(`Sample ${i + 4}`, points, 200 + i * 17)),
+]);
 const attempts = (store.flagPreviewAttempts ??= []);
 const ATTEMPTS_PER_MINUTE = 5;
 
